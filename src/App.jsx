@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ApiTest from "./ApiTest";
+import { fetchMentors } from "./api/mentors";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -118,11 +119,14 @@ const Avatar = ({ initials, size = 44, color = C.gold }) => {
     }}>{initials}</div>
   );
 };
-
+const getMentorColor = (id) => {
+  const colors = ["#F59E0B","#8B5CF6","#3B82F6","#EC4899","#10B981"];
+  const number = parseInt(String(id).slice(-4), 16);
+  return colors[number % colors.length];
+};
 const MentorCard = ({ mentor, onClick, dark }) => {
   const [hovered, setHovered] = useState(false);
-  const colors = ["#F59E0B","#8B5CF6","#3B82F6","#EC4899","#10B981"];
-  const c = colors[mentor.id % colors.length];
+  const c = getMentorColor(mentor.id);
   return (
     <div
       onClick={() => onClick(mentor)}
@@ -565,8 +569,21 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ skill: "", price: "", rating: "", availability: "" });
   const [sort, setSort] = useState("rating");
+  const [mentors, setMentors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filtered = MENTORS.filter(m => {
+  useEffect(() => {
+    fetchMentors()
+      .then(setMentors)
+      .catch((err) => {
+        console.error(err);
+        setError("Could not load mentors. Please try again.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+   const filtered = mentors.filter(m => {
     if (search && !m.name.toLowerCase().includes(search.toLowerCase()) &&
         !m.expertise.some(e => e.toLowerCase().includes(search.toLowerCase())) &&
         !m.university.toLowerCase().includes(search.toLowerCase())) return false;
@@ -636,7 +653,9 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
             <MentorCard key={m.id} mentor={m} onClick={mentor => { setSelectedMentor(mentor); setPage("profile"); }} dark={dark} />
           ))}
         </div>
-        {filtered.length === 0 && (
+        {loading && <p style={{ textAlign: "center", color: C.zinc400 }}>Loading mentors...</p>}
+        {error && <p style={{ textAlign: "center", color: "#EF4444" }}>{error}</p>}
+        {!loading && !error && filtered.length === 0 && (
           <div style={{ textAlign: "center", padding: "80px 0" }}>
             <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
             <div style={{ fontSize: 18, fontWeight: 600, color: dark ? "#fff" : C.dark, marginBottom: 8 }}>No mentors found</div>
@@ -652,8 +671,7 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
 const ProfilePage = ({ mentor, setPage, dark }) => {
   const m = mentor || MENTORS[0];
   const [activeTab, setActiveTab] = useState("about");
-  const colors = ["#F59E0B","#8B5CF6","#3B82F6","#EC4899","#10B981"];
-  const c = colors[m.id % colors.length];
+  const c = getMentorColor(m.id);
 
   const packages = [
     { name: "Quick Chat", duration: "30 min", price: Math.round(m.price * 0.5), features: ["1 topic focus","Follow-up resources","Chat support 24h"] },
