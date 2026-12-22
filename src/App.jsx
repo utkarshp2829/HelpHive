@@ -1564,6 +1564,7 @@ export default function App() {
       `}</style>
       <Nav page={page} setPage={setPage} dark={dark} setDark={setDark} />
       {renderPage()}
+      <ApiTest />
     </div>
   );
 }
