@@ -4,7 +4,7 @@ const cors = require("cors");
 const app = express();
 
 // Middleware: allows our React app to read API responses
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({ origin: process.env.CLIENT_URL }));
 
 // Middleware: allows Express to read JSON request bodies
 app.use(express.json());
