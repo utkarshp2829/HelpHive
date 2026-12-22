@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
 const mentorRoutes = require("./routes/mentorRoutes");
 const authRoutes = require("./routes/authRoutes");
 const errorHandler = require("./middleware/errorHandler");
@@ -7,10 +8,12 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 
 // Middleware: allows our React app to read API responses
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 
 // Middleware: allows Express to read JSON request bodies
 app.use(express.json());
+// Middleware: reads cookies into req.cookies
+app.use(cookieParser());
 
 // Existing root route
 app.get("/", (req, res) => {
