@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import ApiTest from "./ApiTest";
 import { fetchMentors } from "./api/mentors";
+import { filterMentors } from "./utils/filterMentors";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -583,14 +584,7 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
       .finally(() => setLoading(false));
   }, []);
 
-   const filtered = mentors.filter(m => {
-    if (search && !m.name.toLowerCase().includes(search.toLowerCase()) &&
-        !m.expertise.some(e => e.toLowerCase().includes(search.toLowerCase())) &&
-        !m.university.toLowerCase().includes(search.toLowerCase())) return false;
-    if (filters.availability === "available" && !m.available) return false;
-    if (filters.rating === "4.8+" && m.rating < 4.8) return false;
-    return true;
-  }).sort((a,b) => sort === "rating" ? b.rating - a.rating : sort === "price_low" ? a.price - b.price : b.sessions - a.sessions);
+  const filtered = filterMentors(mentors, { search, filters, sort });
 
   const inputStyle = {
     background: dark ? C.zinc800 : "#fff",
@@ -605,7 +599,7 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
       <div style={{ background: dark ? "#111827" : "#fff", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 24px" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 4 }}>Find Your Mentor</h1>
-          <p style={{ color: C.zinc400, fontSize: 14 }}>{filtered.length} mentors available right now</p>
+          <p style={{ color: C.zinc400, fontSize: 14 }}>{filtered.length} {filtered.length === 1 ? "mentor" : "mentors"} found</p>
           <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap" }}>
             <div style={{ position: "relative", flex: 2, minWidth: 200 }}>
               <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", fontSize: 16 }}>🔍</span>
@@ -617,7 +611,7 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
             </div>
             {[
               { key: "skill", options: ["All Skills","DSA","Web Dev","ML","Hackathons","Research","Sports"] },
-              { key: "price", options: ["Any Price","Under ₹200","₹200–₹300","₹300+"] },
+              { key: "price", options: ["Any Price","Under ₹200","₹200–₹299","₹300+"] },
               { key: "rating", options: ["Any Rating","4.8+","4.5+","4.0+"] },
               { key: "availability", options: ["Any Time","available"] },
             ].map(f => (
