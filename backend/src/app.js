@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const mentorRoutes = require("./routes/mentorRoutes");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
@@ -21,5 +23,11 @@ app.get("/api/health", (req, res) => {
         message: "HelpHive API is running"
     });
 });
+
+// Mentor API
+app.use("/api/mentors", mentorRoutes);
+
+// Error handler: must stay after all the routes
+app.use(errorHandler);
 
 module.exports = app;
