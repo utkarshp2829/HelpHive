@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const mentorRoutes = require("./routes/mentorRoutes");
+const authRoutes = require("./routes/authRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -26,6 +27,8 @@ app.get("/api/health", (req, res) => {
 
 // Mentor API
 app.use("/api/mentors", mentorRoutes);
+// Auth API
+app.use("/api/auth", authRoutes);
 
 // Error handler: must stay after all the routes
 app.use(errorHandler);
