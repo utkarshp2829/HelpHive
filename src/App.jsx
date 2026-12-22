@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ApiTest from "./ApiTest";
-import { fetchMentors } from "./api/mentors";
+import { useMentors } from "./hooks/useMentors";
 import { filterMentors } from "./utils/filterMentors";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
@@ -53,17 +53,6 @@ const COLLEGE_CONFIG = {
     { id: "other", name: "Other College",                shortName: "Other",       emoji: "🏫", location: "Across India",     active: false },
   ],
 };
-
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-const MENTORS = [
-  { id: 1, name: "Aryan Mathur", university: "Manipal University Jaipur", avatar: "AM", expertise: ["DSA", "Competitive Programming", "Placements"], rating: 4.9, sessions: 94, price: 199, badge: "Top Mentor", available: true, bio: "Final year CSE student at MUJ. Cleared Flipkart, Walmart & Goldman Sachs interviews. Aced all CIA exams with 9+ CGPA. Will help you crack both your ESEs and your dream company.", experience: "Flipkart SDE Intern • Goldman Sachs Tech Intern", achievements: ["CGPA 9.4 at MUJ", "MUJ Hackathon 2024 Winner", "Google Summer of Code 2024"] },
-  { id: 2, name: "Priya Rathore", university: "Manipal University Jaipur", avatar: "PR", expertise: ["Web Dev", "React", "UI/UX"], rating: 4.8, sessions: 67, price: 149, badge: "Rising Star", available: true, bio: "3rd year IT student at MUJ. Core member of the MUJ Coding Club. Built 10+ projects. Will help you go from zero to portfolio-ready.", experience: "Razorpay Frontend Intern • MUJ Coding Club Lead", achievements: ["Smart India Hackathon Finalist", "MUJ E-Cell Top 10", "TechTatva MUJ Best Project"] },
-  { id: 3, name: "Rohan Singhvi", university: "Manipal University Jaipur", avatar: "RS", expertise: ["Machine Learning", "Research", "Higher Studies"], rating: 4.7, sessions: 41, price: 249, badge: "Research Pro", available: false, bio: "4th year ECE at MUJ, headed to Georgia Tech for MS. Two research papers published. I know the MUJ-to-abroad pipeline inside out.", experience: "Georgia Tech MS (Incoming) • DRDO Summer Intern", achievements: ["IEEE Paper Published", "GATE 2024 Qualified", "MUJ Best Research Award"] },
-  { id: 4, name: "Sneha Agarwal", university: "Manipal University Jaipur", avatar: "SA", expertise: ["Hackathons", "Product", "Startups"], rating: 4.9, sessions: 88, price: 179, badge: "Hackathon Champ", available: true, bio: "Won 12 hackathons including SIH Grand Finale. Founded a startup from MUJ's E-Cell incubator. Let me teach you how to ideate, build and pitch in 36 hours.", experience: "MUJ E-Cell Incubatee • SIH 2023 Grand Winner", achievements: ["SIH Grand Finale Winner", "Surya Fest Best Startup", "Forbes India 30U30 Nominee"] },
-  { id: 5, name: "Karan Meena", university: "Manipal University Jaipur", avatar: "KM", expertise: ["Cricket", "Sports", "Fitness"], rating: 4.6, sessions: 29, price: 99, badge: "", available: true, bio: "MUJ Cricket Team Captain. Rajasthan U-23 player. Balancing a 8.2 CGPA with state-level sport. I'll help you do the same.", experience: "MUJ Cricket Captain • Rajasthan U-23 State Team", achievements: ["MUJ Sports Person of the Year", "Rajasthan U-23 Selection", "Inter-Manipal Gold Medal"] },
-  { id: 6, name: "Ananya Sharma", university: "MIT Manipal", avatar: "AS2", expertise: ["GATE", "Academics", "Core Engineering"], rating: 4.8, sessions: 53, price: 199, badge: "GATE Topper", available: true, bio: "GATE 2024 AIR 89 in EC from MIT Manipal. Now at IISc. Helping Manipal Group students ace GATE and understand core subjects deeply.", experience: "IISc MTech (EC) • ISRO Research Intern", achievements: ["GATE 2024 AIR 89", "MIT Manipal Gold Medalist", "ISRO Young Scientist Award"] },
-];
-
 const CATEGORIES = [
   { icon: "💼", label: "Placements",     count: "34 mentors",  color: "#F59E0B" },
   { icon: "🧮", label: "DSA & CP",       count: "28 mentors",  color: "#8B5CF6" },
@@ -253,7 +242,8 @@ const Nav = ({ page, setPage, dark, setDark }) => {
 };
 
 // ─── 1. LANDING PAGE ──────────────────────────────────────────────────────────
-const LandingPage = ({ setPage, dark }) => {
+const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
+  const { mentors, error } = useMentors();
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setActiveTestimonial(p => (p+1)%TESTIMONIALS.length), 4000);
@@ -410,8 +400,9 @@ const LandingPage = ({ setPage, dark }) => {
             }}>View All →</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
-            {MENTORS.slice(0,3).map(m => (
-              <MentorCard key={m.id} mentor={m} onClick={() => setPage("profile")} dark={dark} />
+            {error && <p style={{ color: "#EF4444" }}>{error}</p>}
+            {mentors.slice(0,3).map(m => (
+              <MentorCard key={m.id} mentor={m} onClick={mentor => { setSelectedMentor(mentor); setPage("profile"); }} dark={dark} />
             ))}
           </div>
         </div>
@@ -570,19 +561,7 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ skill: "", price: "", rating: "", availability: "" });
   const [sort, setSort] = useState("rating");
-  const [mentors, setMentors] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    fetchMentors()
-      .then(setMentors)
-      .catch((err) => {
-        console.error(err);
-        setError("Could not load mentors. Please try again.");
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const { mentors, loading, error } = useMentors();
 
   const filtered = filterMentors(mentors, { search, filters, sort });
 
@@ -663,7 +642,7 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
 
 // ─── 3. MENTOR PROFILE PAGE ──────────────────────────────────────────────────
 const ProfilePage = ({ mentor, setPage, dark }) => {
-  const m = mentor || MENTORS[0];
+  const m = mentor;
   const [activeTab, setActiveTab] = useState("about");
   const c = getMentorColor(m.id);
 
@@ -844,7 +823,7 @@ const BookingPage = ({ mentor, setPage, dark }) => {
   const [step, setStep] = useState(1);
   const [selectedPkg, setSelectedPkg] = useState(1);
   const [selectedSlot, setSelectedSlot] = useState(null);
-  const m = mentor || MENTORS[0];
+  const m = mentor;
 
   const slots = ["9:00 AM","10:00 AM","11:30 AM","2:00 PM","3:30 PM","5:00 PM","7:00 PM"];
   const packages = [
@@ -990,7 +969,8 @@ const BookingPage = ({ mentor, setPage, dark }) => {
 };
 
 // ─── 5. DASHBOARD ─────────────────────────────────────────────────────────────
-const DashboardPage = ({ setPage, dark }) => {
+const DashboardPage = ({ setPage, setSelectedMentor, dark }) => {
+  const { mentors } = useMentors();
   const [role, setRole] = useState("mentee");
 
   const upcomingSessions = [
@@ -1109,14 +1089,14 @@ const DashboardPage = ({ setPage, dark }) => {
             ) : (
               <div style={{ background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 16, padding: 20 }}>
                 <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 15, marginBottom: 16 }}>⭐ Recommended for You</div>
-                {MENTORS.slice(0,3).map((m, i) => (
+                {mentors.slice(0,3).map((m, i) => (
                   <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderBottom: i < 2 ? `1px solid ${dark ? C.darkBorder : C.zinc100}` : "none" }}>
                     <Avatar initials={m.avatar} size={32} color={["#F59E0B","#8B5CF6","#3B82F6"][i]} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: dark ? "#fff" : C.dark }}>{m.name}</div>
                       <div style={{ fontSize: 11, color: C.zinc400 }}>{m.expertise[0]} • ₹{m.price}/session</div>
                     </div>
-                    <button onClick={() => setPage("profile")} style={{ background: C.gold+"15", border: `1px solid ${C.gold}40`, borderRadius: 7, padding: "5px 10px", color: C.gold, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>View</button>
+                    <button onClick={() => { setSelectedMentor(m); setPage("profile"); }} style={{ background: C.gold+"15", border: `1px solid ${C.gold}40`, borderRadius: 7, padding: "5px 10px", color: C.gold, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>View</button>
                   </div>
                 ))}
               </div>
@@ -1548,16 +1528,19 @@ export default function App() {
   }, [page]);
 
   const renderPage = () => {
-    switch (page) {
-      case "landing": return <LandingPage setPage={setPage} dark={dark} />;
+    const needsMentor = page === "profile" || page === "booking";
+    const currentPage = needsMentor && !selectedMentor ? "discovery" : page;
+
+    switch (currentPage) {
+      case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "discovery": return <DiscoveryPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} dark={dark} />;
       case "booking": return <BookingPage mentor={selectedMentor} setPage={setPage} dark={dark} />;
-      case "dashboard": return <DashboardPage setPage={setPage} dark={dark} />;
+      case "dashboard": return <DashboardPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;
       case "auth": return <AuthPage dark={dark} />;
-      default: return <LandingPage setPage={setPage} dark={dark} />;
+      default: return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
     }
   };
 
