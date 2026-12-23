@@ -1,0 +1,145 @@
+/* Same page edges, text sizes and spacing as the other pages */
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 5vw, 88px);
+  min-height: 100vh;
+  padding: 104px max(20px, 4.4vw) 56px;
+  background: var(--bg);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.auth > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 160px);
+  object-fit: cover;
+  border: 8px solid #1d4a54;
+  border-bottom-width: 14px;
+}
+
+.auth h1 {
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.auth-intro {
+  margin: 8px 0 32px;
+  text-wrap: balance;
+  color: var(--muted);
+}
+
+.auth form {
+  display: grid;
+  gap: 20px;
+}
+
+.auth label,
+.auth legend {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.auth label > input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--muted);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--text-body);
+}
+
+/* ─── Choosing between getting help and giving it ────────────────────────── */
+.auth fieldset {
+  display: grid;
+  gap: 8px;
+  border: 0;
+}
+
+.auth legend {
+  margin-bottom: 8px;
+}
+
+.auth .auth-role {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.auth .auth-role:has(:checked) {
+  border-color: var(--ink);
+  background: var(--soft);
+}
+
+.auth-role input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--button);
+}
+
+/* ─── Errors and buttons ─────────────────────────────────────────────────── */
+.auth-error {
+  padding-left: 12px;
+  border-left: 3px solid var(--studies);
+}
+
+.auth button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.auth .auth-submit {
+  min-height: 48px;
+  border-radius: 99px;
+  background: var(--lamp);
+  color: #12303a;
+  font-weight: 500;
+}
+
+.auth .auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-switch {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+.auth .auth-switch button {
+  min-height: 32px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* ─── Tablets and phones: just the form ──────────────────────────────────── */
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+    align-items: start;
+  }
+
+  .auth > img {
+    display: none;
+  }
+}

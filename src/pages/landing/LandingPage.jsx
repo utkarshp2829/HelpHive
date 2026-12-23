@@ -179,7 +179,7 @@ export default function LandingPage({ setPage, setSelectedMentor, setLine }) {
               You remember how lost sem 3 felt. Pick your hours, set your price and
               help someone past it.
             </p>
-            <button className="lamp-button" onClick={() => setPage("auth")}>
+            <button className="lamp-button" onClick={() => setPage("join")}>
               Become a mentor
             </button>
           </div>

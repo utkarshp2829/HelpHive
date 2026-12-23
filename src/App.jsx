@@ -4,6 +4,8 @@ import Nav from "./components/Nav";
 import { useMentors } from "./hooks/useMentors";
 import DiscoveryPage from "./pages/discovery/DiscoveryPage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import AuthPage from "./pages/auth/AuthPage";
+import { fetchCurrentUser, logoutUser } from "./api/auth";
 import { getSessionTypes, ONE_HOUR } from "./utils/sessionTypes";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
@@ -225,9 +227,9 @@ const BookingPage = ({ mentor, sessionType, setPage, dark }) => {
 };
 
 // ─── 5. DASHBOARD ─────────────────────────────────────────────────────────────
-const DashboardPage = ({ setPage, setSelectedMentor, dark }) => {
+const DashboardPage = ({ user, setPage, setSelectedMentor, dark }) => {
   const { mentors } = useMentors();
-  const [role, setRole] = useState("mentee");
+  const [role, setRole] = useState(user.role);
 
   const upcomingSessions = [
     { mentor: "Arjun Sharma", topic: "Dynamic Programming Deep Dive", time: "Today, 4:00 PM", avatar: "AS", color: C.gold },
@@ -277,7 +279,7 @@ const DashboardPage = ({ setPage, setSelectedMentor, dark }) => {
         <div style={{ padding: 28, overflowY: "auto" }}>
           <div style={{ marginBottom: 24 }}>
             <h1 style={{ fontSize: 22, fontWeight: 900, color: dark ? "#fff" : C.dark, marginBottom: 4 }}>
-              Good afternoon, Rahul 👋
+              Welcome, {user.name.split(" ")[0]}
             </h1>
             <p style={{ color: C.zinc400, fontSize: 14 }}>
               {role === "mentee" ? "You have 1 session today. Keep it up!" : "3 new booking requests waiting."}
@@ -655,124 +657,6 @@ const VideoPage = ({ dark }) => {
   );
 };
 
-// ─── 8. AUTH PAGE ─────────────────────────────────────────────────────────────
-const AuthPage = ({ dark }) => {
-  const [mode, setMode] = useState("login");
-  const [role, setRole] = useState("mentee");
-  const [form, setForm] = useState({ email: "", password: "", name: "" });
-
-  const inputStyle = {
-    width: "100%", background: dark ? C.zinc800 : "#fff",
-    border: `1.5px solid ${dark ? C.darkBorder : C.zinc200}`,
-    borderRadius: 10, padding: "12px 14px", fontSize: 14,
-    color: dark ? "#fff" : C.dark, outline: "none", boxSizing: "border-box",
-    transition: "border-color 0.2s"
-  };
-
-  return (
-    <div style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1fr", background: dark ? "#0F2730" : "#fff", paddingTop: 64 }}>
-      {/* Left Panel */}
-      <div style={{
-        background: `linear-gradient(135deg, ${C.gold}15, ${C.gold}05)`,
-        borderRight: `1px solid ${dark ? C.darkBorder : C.zinc200}`,
-        display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center",
-        padding: 48
-      }}>
-        <div style={{ maxWidth: 400, textAlign: "center" }}>
-          <div style={{ fontSize: 64, marginBottom: 24 }}>🐝</div>
-          <h2 style={{ fontSize: 28, fontWeight: 900, color: dark ? "#fff" : C.dark, letterSpacing: "-0.03em", marginBottom: 12 }}>
-            Join the Hive.<br />
-            <span style={{ color: C.gold }}>Grow Faster.</span>
-          </h2>
-          <p style={{ color: C.zinc400, lineHeight: 1.7, marginBottom: 36 }}>
-            Connect with seniors who've already walked your path. Real guidance, real results.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {[
-              { ico: "🏆", text: "480+ verified mentors from top colleges" },
-              { ico: "⭐", text: "97% student satisfaction rate" },
-              { ico: "🔒", text: "Safe, secure, and verified profiles" },
-            ].map(item => (
-              <div key={item.text} style={{ display: "flex", gap: 10, alignItems: "center", background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 10, padding: "10px 14px" }}>
-                <span style={{ fontSize: 18 }}>{item.ico}</span>
-                <span style={{ fontSize: 13, color: dark ? C.zinc200 : C.zinc700 }}>{item.text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Right Panel */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 48 }}>
-        <div style={{ width: "100%", maxWidth: 400 }}>
-          <div style={{ display: "flex", gap: 4, background: dark ? C.zinc800 : C.zinc100, borderRadius: 12, padding: 4, marginBottom: 32 }}>
-            {["login","signup"].map(m => (
-              <button key={m} onClick={() => setMode(m)} style={{
-                flex: 1, background: mode === m ? C.gold : "transparent",
-                border: "none", borderRadius: 9, padding: "10px",
-                color: mode === m ? "#fff" : C.zinc400, fontSize: 14, fontWeight: 700,
-                cursor: "pointer", textTransform: "capitalize", transition: "all 0.2s"
-              }}>{m === "login" ? "Sign In" : "Sign Up"}</button>
-            ))}
-          </div>
-
-          {mode === "signup" && (
-            <div style={{ display: "flex", gap: 6, background: dark ? C.zinc800 : C.zinc50, borderRadius: 10, padding: 4, marginBottom: 24 }}>
-              {["mentee","mentor"].map(r => (
-                <button key={r} onClick={() => setRole(r)} style={{
-                  flex: 1, background: role === r ? (r === "mentor" ? C.dark : C.gold) : "transparent",
-                  border: "none", borderRadius: 8, padding: "9px",
-                  color: role === r ? "#fff" : C.zinc400, fontSize: 13, fontWeight: 700,
-                  cursor: "pointer", textTransform: "capitalize", transition: "all 0.2s"
-                }}>{r === "mentee" ? "🎓 I'm a Mentee" : "⭐ I'm a Mentor"}</button>
-              ))}
-            </div>
-          )}
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {mode === "signup" && (
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 600, color: dark ? C.zinc300 : C.zinc600, marginBottom: 6, display: "block" }}>Full Name</label>
-                <input placeholder="Rahul Sharma" value={form.name} onChange={e => setForm(p => ({...p,name:e.target.value}))} style={inputStyle} />
-              </div>
-            )}
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: dark ? C.zinc300 : C.zinc600, marginBottom: 6, display: "block" }}>Email Address</label>
-              <input type="email" placeholder="you@college.edu" value={form.email} onChange={e => setForm(p => ({...p,email:e.target.value}))} style={inputStyle} />
-            </div>
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <label style={{ fontSize: 12, fontWeight: 600, color: dark ? C.zinc300 : C.zinc600 }}>Password</label>
-                {mode === "login" && <span style={{ fontSize: 12, color: C.gold, cursor: "pointer" }}>Forgot password?</span>}
-              </div>
-              <input type="password" placeholder="••••••••" value={form.password} onChange={e => setForm(p => ({...p,password:e.target.value}))} style={inputStyle} />
-            </div>
-            <button style={{
-              width: "100%", background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
-              border: "none", borderRadius: 10, padding: "14px",
-              color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer",
-              boxShadow: `0 8px 24px ${C.gold}40`, marginTop: 4
-            }}>{mode === "login" ? "Sign In →" : "Create Account →"}</button>
-            <div style={{ position: "relative", textAlign: "center", margin: "4px 0" }}>
-              <div style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 1, background: dark ? C.darkBorder : C.zinc200 }} />
-              <span style={{ background: dark ? "#0F2730" : "#fff", padding: "0 12px", fontSize: 12, color: C.zinc400, position: "relative" }}>or continue with</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              {["🌐 Google","🐙 GitHub"].map(p => (
-                <button key={p} style={{
-                  background: "transparent", border: `1.5px solid ${dark ? C.darkBorder : C.zinc200}`,
-                  borderRadius: 10, padding: "11px", color: dark ? C.zinc200 : C.zinc700,
-                  fontSize: 13, fontWeight: 600, cursor: "pointer"
-                }}>{p}</button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // ─── APP SHELL ────────────────────────────────────────────────────────────────
 export default function App() {
   const [page, setPage] = useState("landing");
@@ -780,6 +664,12 @@ export default function App() {
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [line, setLine] = useState("all");
   const [sessionType, setSessionType] = useState(ONE_HOUR);
+  const [user, setUser] = useState(null);
+
+  // After a refresh, ask the backend whether the login cookie is still good
+  useEffect(() => {
+    fetchCurrentUser().then(setUser).catch(console.error);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -795,26 +685,47 @@ export default function App() {
     setPage("booking");
   };
 
+  const handleSignedIn = (signedInUser) => {
+    setUser(signedInUser);
+    if (page === "auth" || page === "join") setPage("dashboard");
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await logoutUser();
+      setUser(null);
+      setPage("landing");
+    } catch (err) {
+      console.error(err);
+      window.alert("We couldn’t sign you out. Please try again in a minute.");
+    }
+  };
+
   const renderPage = () => {
     const needsMentor = page === "profile" || page === "booking";
-    const currentPage = needsMentor && !selectedMentor ? "discovery" : page;
+    const needsLogin = ["booking", "dashboard", "chat", "video"].includes(page);
+
+    let currentPage = page;
+    if (needsMentor && !selectedMentor) currentPage = "discovery";
+    else if (needsLogin && !user) currentPage = "auth";
 
     switch (currentPage) {
       case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
       case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} onBook={book} />;
       case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} setLine={setLine} onBook={book} />;
       case "booking": return <BookingPage mentor={selectedMentor} sessionType={sessionType} setPage={setPage} dark={dark} />;
-      case "dashboard": return <DashboardPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
+      case "dashboard": return <DashboardPage user={user} setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;
-      case "auth": return <AuthPage dark={dark} />;
+      case "auth": return <AuthPage key="auth" isBooking={page === "booking"} onSignedIn={handleSignedIn} />;
+      case "join": return <AuthPage key="join" startAsMentor onSignedIn={handleSignedIn} />;
       default: return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
     }
   };
 
   return (
   <div style={{ minHeight: "100vh" }}>
-      <Nav page={page} setPage={setPage} dark={dark} setDark={setDark} />
+      <Nav page={page} setPage={setPage} dark={dark} setDark={setDark} user={user} onSignOut={handleSignOut} />
       {renderPage()}
     </div>
   );

@@ -31,7 +31,7 @@ const MoonIcon = () => (
   </svg>
 );
 
-export default function Nav({ page, setPage, dark, setDark }) {
+export default function Nav({ page, setPage, dark, setDark, user, onSignOut }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
 
@@ -90,9 +90,15 @@ export default function Nav({ page, setPage, dark, setDark }) {
             </button>
           ))}
 
-          <button className="nav-signin" onClick={() => goTo("auth")}>
-            Sign in
-          </button>
+          {user ? (
+            <button className="nav-link" onClick={onSignOut}>
+              Sign out
+            </button>
+          ) : (
+            <button className="nav-signin" onClick={() => goTo("auth")}>
+              Sign in
+            </button>
+          )}
         </nav>
       </div>
     </header>
