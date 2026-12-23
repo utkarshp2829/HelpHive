@@ -31,7 +31,7 @@ export default function AuthPage({ startAsMentor = false, isBooking = false, onS
     try {
       if (isNew) await registerUser({ ...form, role });
       const user = await loginUser({ email: form.email, password: form.password });
-      onSignedIn(user);
+      onSignedIn(user, isNew);
     } catch (err) {
       // Errors from our server have a status. Without one, we never reached it.
       setError(err.status ? err.message : "We can’t reach the server. Please try again in a minute.");

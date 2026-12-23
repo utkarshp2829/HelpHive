@@ -90,6 +90,16 @@ export default function Nav({ page, setPage, dark, setDark, user, onSignOut }) {
             </button>
           ))}
 
+          {user?.role === "mentor" && (
+            <button
+              className="nav-link"
+              aria-current={page === "my-profile" ? "page" : undefined}
+              onClick={() => goTo("my-profile")}
+            >
+              My profile
+            </button>
+          )}
+
           {user ? (
             <button className="nav-link" onClick={onSignOut}>
               Sign out

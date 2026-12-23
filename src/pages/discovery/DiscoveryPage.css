@@ -240,11 +240,13 @@
 /* Only narrow screens unfold the details inside the row */
 .mentor-details {
   display: none;
+  overflow-wrap: anywhere;
 }
 
 /* ─── The side panel ─────────────────────────────────────────────────────── */
 .mentor-panel {
   grid-column: 2;
+  overflow-wrap: anywhere;
   background: var(--soft);
 }
 

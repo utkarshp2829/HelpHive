@@ -5,6 +5,7 @@ import { useMentors } from "./hooks/useMentors";
 import DiscoveryPage from "./pages/discovery/DiscoveryPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import AuthPage from "./pages/auth/AuthPage";
+import MyProfilePage from "./pages/my-profile/MyProfilePage";
 import { fetchCurrentUser, logoutUser } from "./api/auth";
 import { getSessionTypes, ONE_HOUR } from "./utils/sessionTypes";
 
@@ -685,9 +686,10 @@ export default function App() {
     setPage("booking");
   };
 
-  const handleSignedIn = (signedInUser) => {
+  const handleSignedIn = (signedInUser, isNew) => {
     setUser(signedInUser);
-    if (page === "auth" || page === "join") setPage("dashboard");
+    if (isNew && signedInUser.role === "mentor") setPage("my-profile");
+    else if (page === "auth" || page === "join") setPage("dashboard");
   };
 
   const handleSignOut = async () => {
@@ -703,11 +705,12 @@ export default function App() {
 
   const renderPage = () => {
     const needsMentor = page === "profile" || page === "booking";
-    const needsLogin = ["booking", "dashboard", "chat", "video"].includes(page);
+    const needsLogin = ["booking", "dashboard", "chat", "video", "my-profile"].includes(page);
 
     let currentPage = page;
     if (needsMentor && !selectedMentor) currentPage = "discovery";
     else if (needsLogin && !user) currentPage = "auth";
+    else if (page === "join" && user?.role === "mentor") currentPage = "my-profile";
 
     switch (currentPage) {
       case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
@@ -718,6 +721,7 @@ export default function App() {
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;
       case "auth": return <AuthPage key="auth" isBooking={page === "booking"} onSignedIn={handleSignedIn} />;
+      case "my-profile": return <MyProfilePage user={user} setPage={setPage} setSelectedMentor={setSelectedMentor} />;
       case "join": return <AuthPage key="join" startAsMentor onSignedIn={handleSignedIn} />;
       default: return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
     }

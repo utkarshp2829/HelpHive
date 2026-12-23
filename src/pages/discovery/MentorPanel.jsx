@@ -14,14 +14,16 @@ export default function MentorPanel({ mentor, onBook, onOpenProfile }) {
           <p className="mentor-muted">{mentor.university}</p>
         </div>
         <p className="mentor-bio">{mentor.bio}</p>
-        <div>
-          <h3>Achievements</h3>
-          <ul>
-            {mentor.achievements.slice(0, 3).map((achievement) => (
-              <li key={achievement}>{achievement}</li>
-            ))}
-          </ul>
-        </div>
+        {mentor.achievements.length > 0 && (
+          <div>
+            <h3>Achievements</h3>
+            <ul>
+              {mentor.achievements.slice(0, 3).map((achievement) => (
+                <li key={achievement}>{achievement}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <MentorActions mentor={mentor} onBook={onBook} onOpenProfile={onOpenProfile} />
       </div>
     </aside>

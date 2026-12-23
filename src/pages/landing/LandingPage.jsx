@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMentors } from "../../hooks/useMentors";
+import { ratingText } from "../../utils/ratingText";
 import { EXAMPLE_NOTES, ROADS, SEMESTERS, STEPS } from "./content";
 import HostelScene from "./HostelScene";
 import RoadMap from "./RoadMap";
@@ -94,7 +95,7 @@ export default function LandingPage({ setPage, setSelectedMentor, setLine }) {
                 <button className="text-button" onClick={() => openProfile(mentor)}>
                   {mentor.name}
                 </button>{" "}
-                {mentor.rating} from {mentor.sessions} sessions
+                {ratingText(mentor)}
               </li>
             ))}
           </ul>

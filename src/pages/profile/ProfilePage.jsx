@@ -1,3 +1,4 @@
+import { ratingText } from "../../utils/ratingText";
 import { findRoad } from "../../utils/roads";
 import BookingPanel from "./BookingPanel";
 import NightWall from "./NightWall";
@@ -48,16 +49,18 @@ export default function ProfilePage({ mentor, setPage, setLine, onBook }) {
           <Section title="Can help with">
             <List items={mentor.expertise} />
           </Section>
-          <Section title="Experience">
-            <List items={mentor.experience.split(" • ")} />
-          </Section>
-          <Section title="Achievements">
-            <List items={mentor.achievements} />
-          </Section>
+          {mentor.experience && (
+            <Section title="Experience">
+              <List items={mentor.experience.split(" • ")} />
+            </Section>
+          )}
+          {mentor.achievements.length > 0 && (
+            <Section title="Achievements">
+              <List items={mentor.achievements} />
+            </Section>
+          )}
           <Section title="Reviews">
-            <p>
-              Rated {mentor.rating} from {mentor.sessions} sessions
-            </p>
+            <p>{ratingText(mentor)}</p>
             <p className="profile-muted">Written reviews will show here once students add them.</p>
           </Section>
         </div>

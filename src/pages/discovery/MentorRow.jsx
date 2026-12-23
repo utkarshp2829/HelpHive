@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import MentorWindow from "../../components/MentorWindow";
+import { ratingText } from "../../utils/ratingText";
 import MentorActions from "./MentorActions";
 
 // Where each road goes after sem 4: up, straight on or down
@@ -44,7 +45,7 @@ export default function MentorRow({ mentor, road, isShown, isOpen, onPick, onBoo
         <span className="mentor-who">
           <span className="mentor-name">{mentor.name}</span>
           <span className="mentor-muted">
-            {mentor.rating} from {mentor.sessions} sessions
+            {ratingText(mentor)}
           </span>
         </span>
         <span className="mentor-topics">{mentor.expertise.join(", ")}</span>
