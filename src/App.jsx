@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import LandingPage from "./pages/landing/LandingPage";
 import Nav from "./components/Nav";
 import { useMentors } from "./hooks/useMentors";
-import { filterMentors } from "./utils/filterMentors";
+import DiscoveryPage from "./pages/discovery/DiscoveryPage";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -54,17 +54,6 @@ const COLLEGE_CONFIG = {
     { id: "other", name: "Other College",                shortName: "Other",       emoji: "🏫", location: "Across India",     active: false },
   ],
 };
-const CATEGORIES = [
-  { icon: "💼", label: "Placements",     count: "34 mentors",  color: "#F59E0B" },
-  { icon: "🧮", label: "DSA & CP",       count: "28 mentors",  color: "#8B5CF6" },
-  { icon: "🌐", label: "Web Dev",        count: "22 mentors",  color: "#3B82F6" },
-  { icon: "🏆", label: "Hackathons",     count: "19 mentors",  color: "#EF4444" },
-  { icon: "📝", label: "CIA & ESE Prep", count: "31 mentors",  color: "#10B981" },
-  { icon: "🎓", label: "Higher Studies", count: "16 mentors",  color: "#EC4899" },
-  { icon: "⚽", label: "Sports",         count: "11 mentors",  color: "#F97316" },
-  { icon: "🚀", label: "E-Cell & Clubs", count: "14 mentors",  color: "#06B6D4" },
-];
-
 const TESTIMONIALS = [
   { name: "Vedant Joshi", uni: "MUJ CSE '24 → Microsoft", text: "Aryan helped me prep for CIAs while also doing mock interviews. I finished the semester with a 9.1 and a Microsoft offer. This platform is built for MUJ students.", avatar: "VJ", rating: 5 },
   { name: "Tanya Gupta", uni: "MUJ IT '25", text: "Priya literally sat with me through my first React project. I went from failing my web dev CIA to building a full portfolio in 3 weeks. Insane value.", avatar: "TG", rating: 5 },
@@ -114,141 +103,6 @@ const getMentorColor = (id) => {
   const colors = ["#F59E0B","#8B5CF6","#3B82F6","#EC4899","#10B981"];
   const number = parseInt(String(id).slice(-4), 16);
   return colors[number % colors.length];
-};
-const MentorCard = ({ mentor, onClick, dark }) => {
-  const [hovered, setHovered] = useState(false);
-  const c = getMentorColor(mentor.id);
-  return (
-    <div
-      onClick={() => onClick(mentor)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        background: dark ? (hovered ? C.darkCard : "#17363F") : (hovered ? "#fffbf0" : "#fff"),
-        border: `1.5px solid ${hovered ? C.gold + "60" : (dark ? C.darkBorder : C.zinc200)}`,
-        borderRadius: 16, padding: "20px", cursor: "pointer",
-        transition: "all 0.2s ease",
-        transform: hovered ? "translateY(-2px)" : "none",
-        boxShadow: hovered ? `0 8px 32px ${C.gold}15` : "none",
-      }}
-    >
-      <div style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 12 }}>
-        <Avatar initials={mentor.avatar} size={48} color={c} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <span style={{ fontWeight: 700, fontSize: 15, color: dark ? "#fff" : C.dark }}>{mentor.name}</span>
-            {mentor.badge && <Badge color={c} bg={c+"15"}>{mentor.badge}</Badge>}
-          </div>
-          <div style={{ fontSize: 12, color: C.zinc500, marginTop: 2 }}>{mentor.university}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
-            <StarRating rating={mentor.rating} size={12} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: dark ? C.zinc300 : C.zinc700 }}>{mentor.rating}</span>
-            <span style={{ fontSize: 12, color: C.zinc400 }}>• {mentor.sessions} sessions</span>
-          </div>
-        </div>
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-        {mentor.expertise.slice(0,3).map(e => (
-          <span key={e} style={{ background: dark ? C.zinc800 : C.zinc100, color: dark ? C.zinc300 : C.zinc600, borderRadius: 8, padding: "3px 8px", fontSize: 11, fontWeight: 500 }}>{e}</span>
-        ))}
-      </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <span style={{ fontSize: 18, fontWeight: 800, color: dark ? "#fff" : C.dark }}>₹{mentor.price}</span>
-          <span style={{ fontSize: 12, color: C.zinc400 }}>/session</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <div style={{ width: 7, height: 7, borderRadius: "50%", background: mentor.available ? C.green : C.zinc400 }} />
-          <span style={{ fontSize: 12, color: mentor.available ? C.green : C.zinc400 }}>
-            {mentor.available ? "Available" : "Booked"}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-};
-// ─── 2. DISCOVERY PAGE ───────────────────────────────────────────────────────
-const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
-  const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState({ skill: "", price: "", rating: "", availability: "" });
-  const [sort, setSort] = useState("rating");
-  const { mentors, loading, error } = useMentors();
-
-  const filtered = filterMentors(mentors, { search, filters, sort });
-
-  const inputStyle = {
-    background: dark ? C.zinc800 : "#fff",
-    border: `1.5px solid ${dark ? C.darkBorder : C.zinc200}`,
-    borderRadius: 10, padding: "9px 14px", fontSize: 13,
-    color: dark ? "#fff" : C.dark, outline: "none", width: "100%"
-  };
-
-  return (
-    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 80 }}>
-      {/* Header */}
-      <div style={{ background: dark ? "#12303A" : "#fff", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 24px" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 4 }}>Find Your Mentor</h1>
-          <p style={{ color: C.zinc400, fontSize: 14 }}>{filtered.length} {filtered.length === 1 ? "mentor" : "mentors"} found</p>
-          <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap" }}>
-            <div style={{ position: "relative", flex: 2, minWidth: 200 }}>
-              <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", fontSize: 16 }}>🔍</span>
-              <input
-                value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Search by name, skill, university..."
-                style={{ ...inputStyle, paddingLeft: 36 }}
-              />
-            </div>
-            {[
-              { key: "skill", options: ["All Skills","DSA","Web Dev","ML","Hackathons","Research","Sports"] },
-              { key: "price", options: ["Any Price","Under ₹200","₹200–₹299","₹300+"] },
-              { key: "rating", options: ["Any Rating","4.8+","4.5+","4.0+"] },
-              { key: "availability", options: ["Any Time","available"] },
-            ].map(f => (
-              <select key={f.key} value={filters[f.key]} onChange={e => setFilters(p => ({...p,[f.key]:e.target.value}))}
-                style={{ ...inputStyle, width: "auto", flex: 1, minWidth: 130 }}>
-                {f.options.map(o => <option key={o} value={o === f.options[0] ? "" : o}>{o}</option>)}
-              </select>
-            ))}
-            <select value={sort} onChange={e => setSort(e.target.value)} style={{ ...inputStyle, width: "auto" }}>
-              <option value="rating">Top Rated</option>
-              <option value="sessions">Most Sessions</option>
-              <option value="price_low">Price: Low to High</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Results */}
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 24px" }}>
-        {/* Filter pills */}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 }}>
-          {CATEGORIES.slice(0,6).map(cat => (
-            <button key={cat.label} onClick={() => setSearch(cat.label)} style={{
-              background: search === cat.label ? C.gold : (dark ? C.zinc800 : "#fff"),
-              border: `1.5px solid ${search === cat.label ? C.gold : (dark ? C.darkBorder : C.zinc200)}`,
-              borderRadius: 20, padding: "5px 14px", fontSize: 12, fontWeight: 600,
-              color: search === cat.label ? "#fff" : (dark ? C.zinc300 : C.zinc600), cursor: "pointer"
-            }}>{cat.icon} {cat.label}</button>
-          ))}
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
-          {filtered.map(m => (
-            <MentorCard key={m.id} mentor={m} onClick={mentor => { setSelectedMentor(mentor); setPage("profile"); }} dark={dark} />
-          ))}
-        </div>
-        {loading && <p style={{ textAlign: "center", color: C.zinc400 }}>Loading mentors...</p>}
-        {error && <p style={{ textAlign: "center", color: "#EF4444" }}>{error}</p>}
-        {!loading && !error && filtered.length === 0 && (
-          <div style={{ textAlign: "center", padding: "80px 0" }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
-            <div style={{ fontSize: 18, fontWeight: 600, color: dark ? "#fff" : C.dark, marginBottom: 8 }}>No mentors found</div>
-            <div style={{ color: C.zinc400 }}>Try adjusting your filters or search terms</div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
 };
 
 // ─── 3. MENTOR PROFILE PAGE ──────────────────────────────────────────────────
@@ -1133,6 +987,7 @@ export default function App() {
   const [page, setPage] = useState("landing");
   const [dark, setDark] = useState(false);
   const [selectedMentor, setSelectedMentor] = useState(null);
+  const [line, setLine] = useState("all");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -1146,15 +1001,15 @@ export default function App() {
     const currentPage = needsMentor && !selectedMentor ? "discovery" : page;
 
     switch (currentPage) {
-      case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
-      case "discovery": return <DiscoveryPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
+      case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
+      case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} />;
       case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} dark={dark} />;
       case "booking": return <BookingPage mentor={selectedMentor} setPage={setPage} dark={dark} />;
       case "dashboard": return <DashboardPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;
       case "auth": return <AuthPage dark={dark} />;
-      default: return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
+      default: return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
     }
   };
 

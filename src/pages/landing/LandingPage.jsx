@@ -19,7 +19,7 @@ const ROAD_IMAGES = {
 const knowsAbout = (mentor, topics) =>
   mentor.expertise.some((skill) => topics.includes(skill));
 
-export default function LandingPage({ setPage, setSelectedMentor }) {
+export default function LandingPage({ setPage, setSelectedMentor, setLine }) {
   const { mentors, loading, error } = useMentors();
   const [semester, setSemester] = useState(3);
 
@@ -30,6 +30,11 @@ export default function LandingPage({ setPage, setSelectedMentor }) {
   const openProfile = (mentor) => {
     setSelectedMentor(mentor);
     setPage("profile");
+  };
+
+  const openLine = (line) => {
+    setLine(line);
+    setPage("discovery");
   };
 
   return (
@@ -46,7 +51,7 @@ export default function LandingPage({ setPage, setSelectedMentor }) {
             and book an hour with them.
           </p>
           <div className="hero-actions">
-            <button className="lamp-button" onClick={() => setPage("discovery")}>
+            <button className="lamp-button" onClick={() => openLine("all")}>
               See who’s free
             </button>
             <a href="#become-a-mentor">I’m further down the line</a>
@@ -78,7 +83,7 @@ export default function LandingPage({ setPage, setSelectedMentor }) {
           {!loading && !error && forYou.length === 0 && (
             <p>
               Nobody for this one yet.{" "}
-              <button className="text-button" onClick={() => setPage("discovery")}>
+              <button className="text-button" onClick={() => openLine("all")}>
                 See everyone
               </button>
             </p>
@@ -109,7 +114,7 @@ export default function LandingPage({ setPage, setSelectedMentor }) {
                 key={road.id}
                 className="road"
                 style={{ "--line": `var(--${road.id})` }}
-                onClick={() => setPage("discovery")}
+                onClick={() => openLine(road.id)}
               >
                 <span>
                   <strong className="road-title">{road.title}</strong>

@@ -1,0 +1,427 @@
+.discovery {
+  --selected: #fff3d6;
+  --panel: clamp(360px, 27vw, 460px);
+  min-height: 100vh;
+  padding: calc(64px + clamp(32px, 4vw, 64px)) max(20px, 4.4vw) 96px;
+  background: var(--bg);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] .discovery {
+  --selected: #24444c;
+  color-scheme: dark;
+}
+
+.discovery button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.discovery ul {
+  list-style: none;
+}
+
+/* ─── Heading and search ─────────────────────────────────────────────────── */
+.discovery-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 60px;
+}
+
+.discovery h1 {
+  flex: 1 1 min(560px, 100%);
+  font-size: clamp(40px, 4.7vw, 76px);
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  line-height: 1.02;
+  text-wrap: balance;
+  /* Big letters carry a sliver of space on their left; this cancels it */
+  margin-left: -0.035em;
+}
+
+/* As wide as the side panel below it, so their edges line up */
+.discovery-search {
+  flex: 0 1 var(--panel);
+  font-weight: 500;
+}
+
+.discovery-search input {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 8px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.discovery-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ─── The four lines ─────────────────────────────────────────────────────── */
+.discovery-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.discovery-lines button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 2px solid var(--rule);
+  border-radius: 99px;
+  font-weight: 500;
+}
+
+.discovery-lines button:hover {
+  border-color: var(--ink);
+}
+
+.discovery-lines button::before {
+  content: "";
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.discovery-lines button[aria-pressed="true"] {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--button-text);
+}
+
+.discovery-lines button[aria-pressed="true"]::before {
+  background: #ffc95f;
+}
+
+:root[data-theme="dark"] .discovery-lines button[aria-pressed="true"]::before {
+  background: #12303a;
+}
+
+/* ─── The quieter filters ────────────────────────────────────────────────── */
+.discovery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 26px;
+  margin-top: 18px;
+  padding-bottom: 14px;
+}
+
+.discovery-filters p {
+  min-width: 5em;
+  font-weight: 600;
+}
+
+.discovery-filters select {
+  min-height: 44px;
+  padding-right: 22px;
+  border: 0;
+  appearance: none;
+  field-sizing: content;
+  background: var(--bg) url("./chevron.svg") right center / 14px no-repeat;
+  color: var(--ink);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.discovery-filters label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.discovery-filters input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--button);
+}
+
+.discovery-message {
+  padding: 40px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 20px;
+}
+
+.discovery-message button {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ─── The list of mentors ────────────────────────────────────────────────── */
+.discovery-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  gap: 48px;
+  align-items: start;
+}
+
+.mentor-item {
+  border-top: 1px solid var(--rule);
+}
+
+.mentor-item:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.mentor-row:hover,
+.mentor-item-shown {
+  background: var(--selected);
+}
+
+.discovery .mentor-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) clamp(150px, 14vw, 230px) 150px;
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  padding: 18px 12px;
+  text-align: left;
+  scroll-margin-top: 72px;
+}
+
+.mentor-window {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mentor-about > span,
+.mentor-price > * {
+  display: block;
+}
+
+.mentor-about .mentor-name {
+  margin-bottom: 4px;
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.mentor-muted,
+.mentor-line,
+.mentor-price span {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.mentor-line svg {
+  display: block;
+  width: 100%;
+}
+
+.mentor-price strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Only narrow screens unfold the details inside the row */
+.mentor-details {
+  display: none;
+}
+
+/* ─── Booking and profile buttons ────────────────────────────────────────── */
+.mentor-actions {
+  margin-top: 26px;
+}
+
+.discovery .mentor-book {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 26px;
+  border-radius: 99px;
+  background: var(--lamp);
+  color: #12303a;
+  font-weight: 600;
+}
+
+.discovery .mentor-profile-link {
+  min-height: 44px;
+  margin-top: 10px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* ─── The side panel: always night ───────────────────────────────────────── */
+.mentor-panel {
+  position: sticky;
+  top: 88px;
+  padding: 34px 34px 24px;
+  background: #0c2933;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .mentor-panel {
+  background-color: var(--soft);
+}
+
+.mentor-panel-lit {
+  background-image: radial-gradient(circle at 124px 134px, rgb(255 216 143 / 0.42), rgb(255 216 143 / 0) 200px);
+}
+
+.mentor-panel .mentor-window {
+  width: 150px;
+}
+
+.mentor-panel h2 {
+  margin: 22px 0 6px;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  line-height: 1.02;
+}
+
+.mentor-panel-muted {
+  color: #b9ced0;
+  font-size: 17px;
+}
+
+/* A long bio stops after six lines; the profile page has all of it */
+.mentor-panel-bio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  margin: 16px 0;
+  overflow: hidden;
+}
+
+.mentor-panel li {
+  padding: 7px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  font-size: 17px;
+}
+
+/* Short laptop screens: the window moves beside the name so the button still fits */
+@media (max-height: 880px) {
+  .mentor-panel {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 20px;
+    padding-top: 26px;
+  }
+
+  .mentor-panel-lit {
+    background-image: radial-gradient(circle at 80px 80px, rgb(255 216 143 / 0.42), rgb(255 216 143 / 0) 150px);
+  }
+
+  .mentor-panel .mentor-window {
+    grid-row: span 2;
+    width: 92px;
+  }
+
+  .mentor-panel h2 {
+    align-self: end;
+    margin-top: 0;
+    font-size: 32px;
+  }
+
+  .mentor-panel-bio,
+  .mentor-panel ul,
+  .mentor-panel .mentor-actions {
+    grid-column: 1 / -1;
+  }
+
+  .mentor-panel .mentor-actions {
+    margin-top: 18px;
+  }
+}
+
+/* ─── Tablets and phones: no side panel, details open inside the row ─────── */
+@media (max-width: 1240px) {
+  .discovery-search {
+    flex: 1 1 320px;
+  }
+
+  .discovery-results {
+    display: block;
+  }
+
+  .mentor-panel {
+    display: none;
+  }
+
+  .mentor-item-shown {
+    background: none;
+  }
+
+  .mentor-item-open {
+    background: var(--selected);
+  }
+
+  .mentor-details {
+    display: block;
+    max-width: 640px;
+    padding: 0 12px 20px;
+  }
+
+  .mentor-details .mentor-actions {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 720px) {
+  .discovery-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+
+  .discovery .mentor-row {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 4px 14px;
+    align-items: start;
+    padding-inline: 8px;
+  }
+
+  .mentor-details {
+    padding-inline: 8px;
+  }
+
+  .mentor-row .mentor-window {
+    grid-row: span 2;
+  }
+
+  .mentor-line {
+    display: none;
+  }
+
+  .mentor-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+  }
+
+  .mentor-price strong {
+    font-size: 17px;
+  }
+
+  .mentor-price span {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,56 @@
+/* ─── Evening Line colours ───────────────────────────────────────────────── */
+:root {
+  --bg: #ffffff;
+  --soft: #edf4f3;
+  --ink: #12303a;
+  --muted: #4a636b;
+  --rule: #cfdddc;
+  --button: #12303a;
+  --button-text: #ffffff;
+  --lamp: #ffd27a;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f2730;
+  --soft: #17363f;
+  --ink: #eef5f3;
+  --muted: #a9c2c4;
+  --rule: #2c4c56;
+  --button: #ffd27a;
+  --button-text: #12303a;
+}
+
+/* ─── Base styles for the whole app ──────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #e9a23b;
+  outline-offset: 2px;
+}
+
+/* Used by the typing dots on the chat page */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
