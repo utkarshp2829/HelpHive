@@ -19,8 +19,8 @@
   border: 0;
   background: none;
   color: inherit;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--text-body);
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -29,7 +29,7 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
@@ -42,8 +42,8 @@
 
 .nav .nav-link {
   min-height: 44px;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
 }
 
 .nav .nav-link:hover,
@@ -52,19 +52,19 @@
 }
 
 .nav .nav-signin {
-  min-height: 44px;
-  padding: 0 22px;
+  min-height: 40px;
+  padding: 0 20px;
   border-radius: 99px;
   background: var(--button);
   color: var(--button-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav .nav-toggle {
   display: none;
   min-height: 44px;
   padding: 0 18px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 99px;
 }
 
@@ -93,13 +93,11 @@
   .nav .nav-link {
     min-height: 48px;
     text-align: left;
-    font-size: 18px;
   }
 
   .nav .nav-signin {
-    min-height: 52px;
+    min-height: 48px;
     margin-top: 8px;
-    font-size: 18px;
   }
 }
 .nav-over-sky {

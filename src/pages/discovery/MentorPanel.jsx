@@ -3,22 +3,27 @@ import MentorActions from "./MentorActions";
 
 export default function MentorPanel({ mentor, onBook, onOpenProfile }) {
   return (
-    <aside
-      className={mentor.available ? "mentor-panel mentor-panel-lit" : "mentor-panel"}
-      aria-live="polite"
-    >
-      <MentorWindow mentor={mentor} />
-      <h2>{mentor.name}</h2>
-      <p className="mentor-panel-muted">
-        {mentor.university}, {mentor.rating} from {mentor.sessions} sessions
-      </p>
-      <p className="mentor-panel-bio">{mentor.bio}</p>
-      <ul>
-        {mentor.achievements.slice(0, 3).map((achievement) => (
-          <li key={achievement}>{achievement}</li>
-        ))}
-      </ul>
-      <MentorActions mentor={mentor} onBook={onBook} onOpenProfile={onOpenProfile} />
+    <aside className="mentor-panel" aria-live="polite">
+      {/* The key makes React rebuild this part for each mentor, so it fades in again */}
+      <div key={mentor.id} className="mentor-panel-content">
+        <div className={mentor.available ? "mentor-night mentor-night-lit" : "mentor-night"}>
+          <MentorWindow mentor={mentor} />
+        </div>
+        <div>
+          <h2>{mentor.name}</h2>
+          <p className="mentor-muted">{mentor.university}</p>
+        </div>
+        <p className="mentor-bio">{mentor.bio}</p>
+        <div>
+          <h3>Achievements</h3>
+          <ul>
+            {mentor.achievements.slice(0, 3).map((achievement) => (
+              <li key={achievement}>{achievement}</li>
+            ))}
+          </ul>
+        </div>
+        <MentorActions mentor={mentor} onBook={onBook} onOpenProfile={onOpenProfile} />
+      </div>
     </aside>
   );
 }

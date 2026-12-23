@@ -4,24 +4,25 @@ import MentorActions from "./MentorActions";
 
 // Where each road goes after sem 4: up, straight on or down
 const ROAD_SHAPES = {
-  placements: { endY: 9, path: "M112 22c26 0 20-13 46-13h112" },
-  studies: { endY: 22, path: "M112 22h158" },
-  build: { endY: 35, path: "M112 22c26 0 20 13 46 13h112" },
+  placements: { endY: 6, path: "M44 14c12 0 9-8 21-8h45" },
+  studies: { endY: 14, path: "M44 14h66" },
+  build: { endY: 22, path: "M44 14c12 0 9 8 21 8h45" },
 };
 
-const SmallLine = ({ road, available }) => {
-  const { endY, path } = ROAD_SHAPES[road?.id] || ROAD_SHAPES.studies;
-  const colour = road ? `var(--${road.id})` : "var(--button)";
+const Goal = ({ road, available }) => {
+  if (!road) return <span />;
+
+  const { endY, path } = ROAD_SHAPES[road.id];
+  const colour = `var(--${road.id})`;
 
   return (
-    <span className="mentor-line">
-      <svg viewBox="0 -4 300 52" aria-hidden="true">
-        <path d={path} fill="none" stroke={colour} strokeWidth="8" />
-        <path d="M6 22h108" stroke="var(--button)" strokeWidth="8" strokeLinecap="round" />
-        <circle cx="60" cy="22" r="7" fill="var(--bg)" stroke="var(--button)" strokeWidth="4" />
-        <circle cx="270" cy={endY} r="10" fill={available ? "#FFC95F" : "var(--bg)"} stroke={colour} strokeWidth="4" />
+    <span className="mentor-goal">
+      <svg viewBox="0 0 120 28" width="120" height="28" aria-hidden="true">
+        <path d={path} fill="none" stroke={colour} strokeWidth="3" />
+        <path d="M2 14h43" stroke="var(--muted)" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="110" cy={endY} r="4.5" fill={available ? "#FFC95F" : "var(--bg)"} stroke={colour} strokeWidth="2" />
       </svg>
-      {road?.title}
+      {road.title}
     </span>
   );
 };
@@ -40,17 +41,17 @@ export default function MentorRow({ mentor, road, isShown, isOpen, onPick, onBoo
     >
       <button ref={row} className="mentor-row" aria-expanded={isOpen} onClick={onPick}>
         <MentorWindow mentor={mentor} />
-        <span className="mentor-about">
+        <span className="mentor-who">
           <span className="mentor-name">{mentor.name}</span>
-          <span>{mentor.expertise.join(", ")}</span>
           <span className="mentor-muted">
             {mentor.rating} from {mentor.sessions} sessions
           </span>
         </span>
-        <SmallLine road={road} available={mentor.available} />
+        <span className="mentor-topics">{mentor.expertise.join(", ")}</span>
+        <Goal road={road} available={mentor.available} />
         <span className="mentor-price">
-          <strong>₹{mentor.price} an hour</strong>
-          <span>{mentor.available ? "Taking bookings" : "Booked up"}</span>
+          <span>₹{mentor.price} an hour</span>
+          <span className="mentor-muted">{mentor.available ? "Taking bookings" : "Booked up"}</span>
         </span>
       </button>
 

@@ -11,6 +11,13 @@
   --placements: #b8740a;
   --studies: #be4a35;
   --build: #2a7f78;
+
+  /* Text sizes: use only these five, so importance is easy to see */
+  --text-title: 36px;
+  --text-heading: 24px;
+  --text-name: 18px;
+  --text-body: 16px;
+  --text-small: 14px;
 }
 
 :root[data-theme="dark"] {
@@ -38,6 +45,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  /* Macs draw text thicker than it was designed; this turns that off */
+  -webkit-font-smoothing: antialiased;
 }
 
 button,

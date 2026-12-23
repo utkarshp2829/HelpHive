@@ -61,7 +61,7 @@ export const ROADS = [
   },
   {
     id: "build",
-    title: "Build your own",
+    title: "Startups",
     text: "Hackathons, E-Cell, first users and first failures.",
     topics: ["Hackathons", "Startups"],
     stops: ["Find a team", "E-Cell", "First users", "Launch"],

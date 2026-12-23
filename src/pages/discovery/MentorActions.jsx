@@ -5,8 +5,7 @@ export default function MentorActions({ mentor, onBook, onOpenProfile }) {
     <div className="mentor-actions">
       {mentor.available ? (
         <button className="mentor-book" onClick={onBook}>
-          <span>Book an hour</span>
-          <span>₹{mentor.price}</span>
+          Book an hour for ₹{mentor.price}
         </button>
       ) : (
         <p>{firstName} is booked up right now.</p>

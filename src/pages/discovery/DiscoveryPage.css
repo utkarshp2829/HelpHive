@@ -1,15 +1,15 @@
+/* Spacing on this page: 4 or 8px inside one thing, 16 or 24px between things
+   that belong together, 32px or more between separate groups. */
 .discovery {
-  --selected: #fff3d6;
-  --panel: clamp(360px, 27vw, 460px);
+  --panel: clamp(340px, 26vw, 440px);
   min-height: 100vh;
-  padding: calc(64px + clamp(32px, 4vw, 64px)) max(20px, 4.4vw) 96px;
+  padding: calc(64px + clamp(32px, 2.8vw, 48px)) max(20px, 4.4vw) 96px;
   background: var(--bg);
-  font-size: 18px;
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 
 :root[data-theme="dark"] .discovery {
-  --selected: #24444c;
   color-scheme: dark;
 }
 
@@ -25,158 +25,159 @@
   list-style: none;
 }
 
-/* ─── Heading and search ─────────────────────────────────────────────────── */
+/* ─── Title and search ───────────────────────────────────────────────────── */
 .discovery-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  align-items: end;
+  margin-bottom: 32px;
 }
 
 .discovery h1 {
-  flex: 1 1 min(560px, 100%);
-  font-size: clamp(40px, 4.7vw, 76px);
+  margin-bottom: 8px;
+  font-size: var(--text-title);
   font-weight: 500;
-  letter-spacing: -0.032em;
-  line-height: 1.02;
-  text-wrap: balance;
-  /* Big letters carry a sliver of space on their left; this cancels it */
-  margin-left: -0.035em;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-/* As wide as the side panel below it, so their edges line up */
-.discovery-search {
-  flex: 0 1 var(--panel);
-  font-weight: 500;
+.discovery-top p {
+  padding-right: 24px;
+  color: var(--muted);
 }
 
-.discovery-search input {
-  display: block;
+.discovery-top input {
   width: 100%;
-  min-height: 60px;
-  margin-top: 8px;
-  padding: 0 22px;
-  border: 2px solid var(--ink);
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--muted);
   border-radius: 99px;
   background: var(--bg);
   color: var(--ink);
-  font-size: 18px;
+  font-size: var(--text-body);
 }
 
-.discovery-search input::placeholder {
+.discovery-top input::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-/* ─── The four lines ─────────────────────────────────────────────────────── */
-.discovery-lines {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 30px;
-}
-
-.discovery-lines button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 0 20px;
-  border: 2px solid var(--rule);
-  border-radius: 99px;
-  font-weight: 500;
-}
-
-.discovery-lines button:hover {
-  border-color: var(--ink);
-}
-
-.discovery-lines button::before {
-  content: "";
-  width: 22px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line);
-}
-
-.discovery-lines button[aria-pressed="true"] {
-  border-color: var(--button);
-  background: var(--button);
-  color: var(--button-text);
-}
-
-.discovery-lines button[aria-pressed="true"]::before {
-  background: #ffc95f;
-}
-
-:root[data-theme="dark"] .discovery-lines button[aria-pressed="true"]::before {
-  background: #12303a;
-}
-
-/* ─── The quieter filters ────────────────────────────────────────────────── */
+/* ─── Filters: goals on the left, everything else on the right ───────────── */
 .discovery-filters {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 32px;
+}
+
+.discovery-goals,
+.discovery-selects {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 26px;
-  margin-top: 18px;
-  padding-bottom: 14px;
 }
 
-.discovery-filters p {
-  min-width: 5em;
-  font-weight: 600;
+.discovery-goals {
+  gap: 8px;
 }
 
-.discovery-filters select {
-  min-height: 44px;
-  padding-right: 22px;
-  border: 0;
-  appearance: none;
-  field-sizing: content;
-  background: var(--bg) url("./chevron.svg") right center / 14px no-repeat;
-  color: var(--ink);
-  font-size: 17px;
-  cursor: pointer;
+.discovery-selects {
+  gap: 8px 24px;
 }
 
-.discovery-filters label {
+.discovery-goals button {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  font-size: 17px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+}
+
+.discovery-goals button:hover {
+  border-color: var(--muted);
+}
+
+/* The same colour marks this goal's line in every row below */
+.discovery-goals button::before {
+  content: "";
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.discovery-goals button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--soft);
+}
+
+.discovery select {
+  min-height: 40px;
+  padding-right: 20px;
+  border: 0;
+  appearance: none;
+  field-sizing: content;
+  background: var(--bg) url("./chevron.svg") right center / 12px no-repeat;
+  color: var(--ink);
+  font-size: var(--text-body);
   cursor: pointer;
 }
 
-.discovery-filters input {
-  width: 20px;
-  height: 20px;
+.discovery-selects label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.discovery-selects input {
+  width: 18px;
+  height: 18px;
   accent-color: var(--button);
 }
 
 .discovery-message {
   padding: 40px 0;
   border-top: 1px solid var(--rule);
-  font-size: 20px;
 }
 
 .discovery-message button {
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* ─── The list of mentors ────────────────────────────────────────────────── */
+/* ─── Results: the list on the left, the picked senior on the right ──────── */
 .discovery-results {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--panel);
-  gap: 48px;
-  align-items: start;
+}
+
+.discovery-count {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: 32px;
+  padding-bottom: 8px;
+}
+
+.discovery-count p,
+.discovery-count select {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.discovery-list {
+  grid-column: 1;
 }
 
 .mentor-item {
+  margin-right: 32px;
   border-top: 1px solid var(--rule);
 }
 
@@ -184,18 +185,29 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.mentor-row:hover,
+.mentor-row:hover {
+  background: var(--soft);
+}
+
+/* The picked row reaches the panel and shares its colour, so they read as one */
 .mentor-item-shown {
-  background: var(--selected);
+  margin-right: 0;
+  padding-right: 32px;
+  border-color: transparent;
+  background: var(--soft);
+}
+
+.mentor-item-shown + .mentor-item {
+  border-top-color: transparent;
 }
 
 .discovery .mentor-row {
   display: grid;
-  grid-template-columns: 82px minmax(0, 1fr) clamp(150px, 14vw, 230px) 150px;
+  grid-template-columns: 52px minmax(150px, 1fr) minmax(0, 1.5fr) 132px 120px;
   gap: 24px;
   align-items: center;
   width: 100%;
-  padding: 18px 12px;
+  padding: 16px;
   text-align: left;
   scroll-margin-top: 72px;
 }
@@ -206,34 +218,27 @@
   height: auto;
 }
 
-.mentor-about > span,
-.mentor-price > * {
+.mentor-who > span,
+.mentor-price > span {
   display: block;
 }
 
-.mentor-about .mentor-name {
-  margin-bottom: 4px;
-  font-size: 27px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+.mentor-name {
+  font-size: var(--text-name);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 .mentor-muted,
-.mentor-line,
-.mentor-price span {
+.mentor-goal {
   color: var(--muted);
-  font-size: 17px;
+  font-size: var(--text-small);
 }
 
-.mentor-line svg {
+.mentor-goal svg {
   display: block;
-  width: 100%;
-}
-
-.mentor-price strong {
-  font-size: 19px;
-  font-weight: 600;
+  max-width: 100%;
 }
 
 /* Only narrow screens unfold the details inside the row */
@@ -241,120 +246,95 @@
   display: none;
 }
 
-/* ─── Booking and profile buttons ────────────────────────────────────────── */
-.mentor-actions {
-  margin-top: 26px;
-}
-
-.discovery .mentor-book {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 60px;
-  padding: 0 26px;
-  border-radius: 99px;
-  background: var(--lamp);
-  color: #12303a;
-  font-weight: 600;
-}
-
-.discovery .mentor-profile-link {
-  min-height: 44px;
-  margin-top: 10px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-
-/* ─── The side panel: always night ───────────────────────────────────────── */
+/* ─── The side panel ─────────────────────────────────────────────────────── */
 .mentor-panel {
+  grid-column: 2;
+  background: var(--soft);
+}
+
+.mentor-panel-content {
   position: sticky;
-  top: 88px;
-  padding: 34px 34px 24px;
+  top: 64px;
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  animation: mentor-panel-in 0.2s ease-out;
+}
+
+@keyframes mentor-panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.mentor-night {
+  padding: 20px;
   background: #0c2933;
-  color: #ffffff;
 }
 
-:root[data-theme="dark"] .mentor-panel {
-  background-color: var(--soft);
+.mentor-night-lit {
+  background-image: radial-gradient(circle at center, rgb(255 216 143 / 0.4), rgb(255 216 143 / 0) 170px);
 }
 
-.mentor-panel-lit {
-  background-image: radial-gradient(circle at 124px 134px, rgb(255 216 143 / 0.42), rgb(255 216 143 / 0) 200px);
-}
-
-.mentor-panel .mentor-window {
-  width: 150px;
+.mentor-night .mentor-window {
+  width: 92px;
+  margin: 0 auto;
 }
 
 .mentor-panel h2 {
-  margin: 22px 0 6px;
-  font-size: 36px;
+  font-size: var(--text-heading);
   font-weight: 500;
-  letter-spacing: -0.032em;
-  line-height: 1.02;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-.mentor-panel-muted {
-  color: #b9ced0;
-  font-size: 17px;
+.mentor-panel h3 {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 400;
 }
 
 /* A long bio stops after six lines; the profile page has all of it */
-.mentor-panel-bio {
+.mentor-bio {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 6;
-  margin: 16px 0;
   overflow: hidden;
 }
 
-.mentor-panel li {
-  padding: 7px 0;
-  border-top: 1px solid rgb(255 255 255 / 0.16);
-  font-size: 17px;
+.mentor-actions {
+  display: grid;
+  gap: 8px;
 }
 
-/* Short laptop screens: the window moves beside the name so the button still fits */
-@media (max-height: 880px) {
-  .mentor-panel {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    column-gap: 20px;
-    padding-top: 26px;
-  }
+.discovery .mentor-book {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 99px;
+  background: var(--lamp);
+  color: #12303a;
+  font-weight: 500;
+}
 
-  .mentor-panel-lit {
-    background-image: radial-gradient(circle at 80px 80px, rgb(255 216 143 / 0.42), rgb(255 216 143 / 0) 150px);
-  }
+.discovery .mentor-profile-link {
+  min-height: 40px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
 
-  .mentor-panel .mentor-window {
-    grid-row: span 2;
-    width: 92px;
-  }
-
-  .mentor-panel h2 {
-    align-self: end;
-    margin-top: 0;
-    font-size: 32px;
-  }
-
-  .mentor-panel-bio,
-  .mentor-panel ul,
-  .mentor-panel .mentor-actions {
-    grid-column: 1 / -1;
-  }
-
-  .mentor-panel .mentor-actions {
-    margin-top: 18px;
+/* Short laptop screens: the row already shows the window, so the panel skips it */
+@media (max-height: 760px) {
+  .mentor-night {
+    display: none;
   }
 }
 
 /* ─── Tablets and phones: no side panel, details open inside the row ─────── */
 @media (max-width: 1240px) {
-  .discovery-search {
-    flex: 1 1 320px;
+  .discovery-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
   }
 
   .discovery-results {
@@ -365,48 +345,51 @@
     display: none;
   }
 
+  .discovery-count,
+  .mentor-item {
+    margin-right: 0;
+  }
+
   .mentor-item-shown {
+    padding-right: 0;
+    border-color: var(--rule);
     background: none;
   }
 
+  .mentor-item-shown + .mentor-item {
+    border-top-color: var(--rule);
+  }
+
   .mentor-item-open {
-    background: var(--selected);
+    background: var(--soft);
   }
 
   .mentor-details {
-    display: block;
+    display: grid;
+    gap: 24px;
     max-width: 640px;
-    padding: 0 12px 20px;
-  }
-
-  .mentor-details .mentor-actions {
-    margin-top: 18px;
+    padding: 8px 16px 24px;
   }
 }
 
-@media (max-width: 720px) {
-  .discovery-filters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 20px;
+@media (max-width: 820px) {
+  .discovery-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
   .discovery .mentor-row {
-    grid-template-columns: 62px minmax(0, 1fr);
-    gap: 4px 14px;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 4px 16px;
     align-items: start;
     padding-inline: 8px;
   }
 
-  .mentor-details {
-    padding-inline: 8px;
-  }
-
   .mentor-row .mentor-window {
-    grid-row: span 2;
+    grid-row: span 3;
   }
 
-  .mentor-line {
+  .mentor-goal {
     display: none;
   }
 
@@ -414,14 +397,33 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 10px;
+    gap: 0 12px;
+    grid-column: 2;
   }
 
-  .mentor-price strong {
-    font-size: 17px;
+  .mentor-details {
+    padding-inline: 8px;
+  }
+}
+
+/* Bigger targets for thumbs */
+@media (max-width: 720px) {
+  .discovery-selects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
-  .mentor-price span {
-    font-size: 16px;
+  .discovery-goals button,
+  .discovery select,
+  .discovery-selects label,
+  .discovery .mentor-profile-link {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentor-panel-content {
+    animation: none;
   }
 }

@@ -6,7 +6,7 @@ import MentorPanel from "./MentorPanel";
 import MentorRow from "./MentorRow";
 import "./DiscoveryPage.css";
 
-const LINES = [{ id: "all", title: "All lines" }, ...ROADS];
+const GOALS = [{ id: "all", title: "Any goal" }, ...ROADS];
 
 const NO_FILTERS = { skill: "", price: "", rating: "", availability: "" };
 
@@ -60,79 +60,86 @@ export default function DiscoveryPage({ line, setLine, setPage, setSelectedMento
   return (
     <main className="discovery">
       <header className="discovery-top">
-        <h1>Who’s been where you’re going?</h1>
-        <label className="discovery-search">
-          Search by topic or name
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="React, GATE, Sneha"
-          />
-        </label>
+        <div>
+          <h1>Find a senior</h1>
+          <p>
+            Seniors who’ve already done what you’re planning to do. Pick one to read more or
+            book an hour.
+          </p>
+        </div>
+        <input
+          type="search"
+          aria-label="Search by topic or name"
+          placeholder="Search a topic or a name"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
       </header>
 
-      <div className="discovery-lines" role="group" aria-label="Lines">
-        {LINES.map((item) => (
-          <button
-            key={item.id}
-            aria-pressed={line === item.id}
-            style={{ "--line": item.id === "all" ? "var(--button)" : `var(--${item.id})` }}
-            onClick={() => setLine(item.id)}
-          >
-            {item.title}
-          </button>
-        ))}
-      </div>
-
       <div className="discovery-filters">
-        <p aria-live="polite">
-          {!loading && !error && `${results.length} ${results.length === 1 ? "senior" : "seniors"}`}
-        </p>
-        {SELECTS.map((select) => (
-          <select
-            key={select.key}
-            aria-label={select.any}
-            value={filters[select.key]}
-            onChange={(event) => changeFilter(select.key, event.target.value)}
-          >
-            <option value="">{select.any}</option>
-            {select.options.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
-        ))}
-        <select aria-label="Sort by" value={sort} onChange={(event) => setSort(event.target.value)}>
-          <option value="rating">Top rated first</option>
-          <option value="sessions">Most sessions first</option>
-          <option value="price_low">Lowest price first</option>
-        </select>
-        <label>
-          <input
-            type="checkbox"
-            checked={filters.availability !== ""}
-            onChange={(event) => changeFilter("availability", event.target.checked ? "available" : "")}
-          />
-          Taking bookings
-        </label>
+        <div className="discovery-goals" role="group" aria-label="Goal">
+          {GOALS.map((goal) => (
+            <button
+              key={goal.id}
+              aria-pressed={line === goal.id}
+              style={{ "--line": goal.id === "all" ? "var(--muted)" : `var(--${goal.id})` }}
+              onClick={() => setLine(goal.id)}
+            >
+              {goal.title}
+            </button>
+          ))}
+        </div>
+        <div className="discovery-selects">
+          {SELECTS.map((select) => (
+            <select
+              key={select.key}
+              aria-label={select.any}
+              value={filters[select.key]}
+              onChange={(event) => changeFilter(select.key, event.target.value)}
+            >
+              <option value="">{select.any}</option>
+              {select.options.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          ))}
+          <label>
+            <input
+              type="checkbox"
+              checked={filters.availability !== ""}
+              onChange={(event) => changeFilter("availability", event.target.checked ? "available" : "")}
+            />
+            Taking bookings
+          </label>
+        </div>
       </div>
 
-      {loading && <p className="discovery-message">Checking who’s in…</p>}
+      {loading && <p className="discovery-message">Finding seniors…</p>}
       {error && (
         <p className="discovery-message">
-          We can’t see who’s in right now. Please try again in a minute.
+          We can’t load the list right now. Please try again in a minute.
         </p>
       )}
       {!loading && !error && !shown && (
         <p className="discovery-message">
-          Nobody matches that yet. Try a broader topic, or{" "}
+          Nobody matches that yet. Try fewer filters, or{" "}
           <button onClick={clearAll}>show everyone</button>.
         </p>
       )}
 
       {shown && (
         <div className="discovery-results">
-          <ul>
+          <div className="discovery-count">
+            <p aria-live="polite">
+              {results.length} {results.length === 1 ? "senior" : "seniors"}
+            </p>
+            <select aria-label="Sort by" value={sort} onChange={(event) => setSort(event.target.value)}>
+              <option value="rating">Top rated first</option>
+              <option value="sessions">Most sessions first</option>
+              <option value="price_low">Lowest price first</option>
+            </select>
+          </div>
+          <ul className="discovery-list">
             {results.map((mentor) => (
               <MentorRow
                 key={mentor.id}
