@@ -34,6 +34,20 @@
   letter-spacing: -0.03em;
 }
 
+/* "auto" on the left pushes the icon, and the links after it, to the right */
+.nav .nav-theme {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 12px 0 auto;
+  border-radius: 50%;
+}
+
+.nav .nav-theme:hover {
+  background: var(--soft);
+}
+
 .nav-menu {
   display: flex;
   align-items: center;
@@ -102,6 +116,7 @@
 }
 .nav-over-sky {
   --bg: #0d2731;
+  --soft: #1c414c;
   --ink: #ffffff;
   --rule: #0d2731;
   --button: #ffd27a;

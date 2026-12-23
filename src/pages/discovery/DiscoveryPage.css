@@ -9,10 +9,6 @@
   line-height: 1.5;
 }
 
-:root[data-theme="dark"] .discovery {
-  color-scheme: dark;
-}
-
 .discovery button {
   border: 0;
   background: none;

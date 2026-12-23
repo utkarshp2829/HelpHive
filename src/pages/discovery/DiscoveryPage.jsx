@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMentors } from "../../hooks/useMentors";
 import { filterMentors } from "../../utils/filterMentors";
+import { findRoad, isOnRoad } from "../../utils/roads";
 import { ROADS } from "../landing/content";
 import MentorPanel from "./MentorPanel";
 import MentorRow from "./MentorRow";
@@ -21,10 +22,7 @@ const SELECTS = [
   { key: "rating", any: "Any rating", options: ["4.8+", "4.5+", "4.0+"] },
 ];
 
-const isOnRoad = (mentor, road) =>
-  mentor.expertise.some((skill) => road.topics.includes(skill));
-
-export default function DiscoveryPage({ line, setLine, setPage, setSelectedMentor }) {
+export default function DiscoveryPage({ line, setLine, setPage, setSelectedMentor, onBook }) {
   const { mentors, loading, error } = useMentors();
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -52,9 +50,9 @@ export default function DiscoveryPage({ line, setLine, setPage, setSelectedMento
     setPickedId(mentor.id);
   };
 
-  const goTo = (page, mentor) => {
+  const openProfile = (mentor) => {
     setSelectedMentor(mentor);
-    setPage(page);
+    setPage("profile");
   };
 
   return (
@@ -144,19 +142,19 @@ export default function DiscoveryPage({ line, setLine, setPage, setSelectedMento
               <MentorRow
                 key={mentor.id}
                 mentor={mentor}
-                road={ROADS.find((item) => isOnRoad(mentor, item))}
+                road={findRoad(mentor)}
                 isShown={mentor === shown}
                 isOpen={isOpen && mentor.id === pickedId}
                 onPick={() => pick(mentor)}
-                onBook={() => goTo("booking", mentor)}
-                onOpenProfile={() => goTo("profile", mentor)}
+                onBook={() => onBook(mentor)}
+                onOpenProfile={() => openProfile(mentor)}
               />
             ))}
           </ul>
           <MentorPanel
             mentor={shown}
-            onBook={() => goTo("booking", shown)}
-            onOpenProfile={() => goTo("profile", shown)}
+            onBook={() => onBook(shown)}
+            onOpenProfile={() => openProfile(shown)}
           />
         </div>
       )}

@@ -110,6 +110,7 @@
 
 .landing .scene-tag {
   position: absolute;
+  z-index: 2; /* above the hero text's box, or the tag can't be clicked */
   height: 2em;
   padding: 0 0.85em;
   border-radius: 99px;

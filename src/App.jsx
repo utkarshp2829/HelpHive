@@ -3,6 +3,8 @@ import LandingPage from "./pages/landing/LandingPage";
 import Nav from "./components/Nav";
 import { useMentors } from "./hooks/useMentors";
 import DiscoveryPage from "./pages/discovery/DiscoveryPage";
+import ProfilePage from "./pages/profile/ProfilePage";
+import { getSessionTypes, ONE_HOUR } from "./utils/sessionTypes";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -54,12 +56,6 @@ const COLLEGE_CONFIG = {
     { id: "other", name: "Other College",                shortName: "Other",       emoji: "🏫", location: "Across India",     active: false },
   ],
 };
-const TESTIMONIALS = [
-  { name: "Vedant Joshi", uni: "MUJ CSE '24 → Microsoft", text: "Aryan helped me prep for CIAs while also doing mock interviews. I finished the semester with a 9.1 and a Microsoft offer. This platform is built for MUJ students.", avatar: "VJ", rating: 5 },
-  { name: "Tanya Gupta", uni: "MUJ IT '25", text: "Priya literally sat with me through my first React project. I went from failing my web dev CIA to building a full portfolio in 3 weeks. Insane value.", avatar: "TG", rating: 5 },
-  { name: "Aarav Singhania", uni: "MUJ ECE '24 → Georgia Tech", text: "Rohan reviewed my SOP line by line. Knew every MUJ-specific thing to highlight. Got into Georgia Tech and UT Austin. Could not have done it without him.", avatar: "AS", rating: 5 },
-];
-
 const MESSAGES = [
   { from: "other", name: "Arjun Sharma", text: "Hey! Ready for today's DSA session? We'll be covering Dynamic Programming.", time: "10:02 AM", avatar: "AS" },
   { from: "me", text: "Yes! I've been practicing the knapsack problem. Still struggling with the 2D DP transitions.", time: "10:04 AM" },
@@ -69,23 +65,6 @@ const MESSAGES = [
 ];
 
 // ─── Utility Components ───────────────────────────────────────────────────────
-const StarRating = ({ rating, size = 14 }) => (
-  <span style={{ display: "inline-flex", gap: 1 }}>
-    {[1,2,3,4,5].map(i => (
-      <span key={i} style={{ fontSize: size, color: i <= Math.round(rating) ? C.gold : C.zinc300 }}>★</span>
-    ))}
-  </span>
-);
-
-const Badge = ({ children, color = C.gold, bg = "#FFF7E6" }) => (
-  <span style={{
-    display: "inline-flex", alignItems: "center", gap: 4,
-    background: bg, color: color, border: `1px solid ${color}30`,
-    borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 600,
-    letterSpacing: "0.02em", whiteSpace: "nowrap"
-  }}>{children}</span>
-);
-
 const Avatar = ({ initials, size = 44, color = C.gold }) => {
   const bg = color + "20";
   return (
@@ -99,203 +78,15 @@ const Avatar = ({ initials, size = 44, color = C.gold }) => {
     }}>{initials}</div>
   );
 };
-const getMentorColor = (id) => {
-  const colors = ["#F59E0B","#8B5CF6","#3B82F6","#EC4899","#10B981"];
-  const number = parseInt(String(id).slice(-4), 16);
-  return colors[number % colors.length];
-};
-
-// ─── 3. MENTOR PROFILE PAGE ──────────────────────────────────────────────────
-const ProfilePage = ({ mentor, setPage, dark }) => {
-  const m = mentor;
-  const [activeTab, setActiveTab] = useState("about");
-  const c = getMentorColor(m.id);
-
-  const packages = [
-    { name: "Quick Chat", duration: "30 min", price: Math.round(m.price * 0.5), features: ["1 topic focus","Follow-up resources","Chat support 24h"] },
-    { name: "Deep Dive", duration: "60 min", price: m.price, features: ["2-3 topics","Mock interview / review","Follow-up resources","Chat support 48h"], popular: true },
-    { name: "Bootcamp", duration: "3 × 60 min", price: Math.round(m.price * 2.5), features: ["Full roadmap","Mock interviews","Portfolio review","Priority chat 7 days"] },
-  ];
-
-  return (
-    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 64 }}>
-      {/* Profile Banner */}
-      <div style={{
-        background: dark ? "#12303A" : "#fff",
-        borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 24px", display: "grid", gridTemplateColumns: "1fr 320px", gap: 40, alignItems: "start" }}>
-          <div>
-            <div style={{ display: "flex", gap: 20, alignItems: "flex-start", marginBottom: 24 }}>
-              <Avatar initials={m.avatar} size={80} color={c} />
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
-                  <h1 style={{ fontSize: 26, fontWeight: 900, color: dark ? "#fff" : C.dark, margin: 0 }}>{m.name}</h1>
-                  {m.badge && <Badge color={c} bg={c+"15"}>{m.badge}</Badge>}
-                  {m.available && <Badge color={C.green} bg={C.green+"15"}>🟢 Available</Badge>}
-                </div>
-                <div style={{ color: C.zinc400, fontSize: 14, marginBottom: 8 }}>📍 {m.university}</div>
-                <div style={{ color: C.zinc500, fontSize: 13 }}>{m.experience}</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 12 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <StarRating rating={m.rating} size={14} />
-                    <span style={{ fontWeight: 700, color: dark ? "#fff" : C.dark }}>{m.rating}</span>
-                    <span style={{ color: C.zinc400 }}>({m.sessions} sessions)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {m.expertise.map(e => (
-                <span key={e} style={{ background: c+"15", color: c, border: `1px solid ${c}30`, borderRadius: 20, padding: "4px 12px", fontSize: 12, fontWeight: 600 }}>{e}</span>
-              ))}
-            </div>
-          </div>
-          {/* Sticky Booking Widget */}
-          <div style={{
-            background: dark ? C.darkCard : "#fff",
-            border: `2px solid ${C.gold}30`,
-            borderRadius: 16, padding: 20,
-            boxShadow: `0 8px 32px ${dark ? "#000" : C.gold+"15"}`
-          }}>
-            <div style={{ fontSize: 13, color: C.zinc400, marginBottom: 4 }}>Starting from</div>
-            <div style={{ fontSize: 28, fontWeight: 900, color: dark ? "#fff" : C.dark, marginBottom: 16 }}>
-              ₹{Math.round(m.price * 0.5)} <span style={{ fontSize: 14, fontWeight: 500, color: C.zinc400 }}>/ 30 min</span>
-            </div>
-            <button onClick={() => setPage("booking")} style={{
-              width: "100%", background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
-              border: "none", borderRadius: 10, padding: "12px",
-              color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer",
-              boxShadow: `0 6px 20px ${C.gold}40`, marginBottom: 10
-            }}>Book a Session →</button>
-            <button style={{
-              width: "100%", background: "transparent",
-              border: `1.5px solid ${dark ? C.darkBorder : C.zinc200}`,
-              borderRadius: 10, padding: "10px",
-              color: dark ? C.zinc300 : C.zinc600, fontSize: 13, fontWeight: 600, cursor: "pointer"
-            }}>💬 Send Message</button>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
-              {[["⚡","Usually responds","in 2 hrs"],["✅","Sessions","Completed "+m.sessions],["🌟","Rating",m.rating+" / 5.0"],["🔒","Secure","Safe payments"]].map(([ico,label,val]) => (
-                <div key={label} style={{ background: dark ? C.zinc800 : C.zinc50, borderRadius: 8, padding: "8px 10px" }}>
-                  <div style={{ fontSize: 14 }}>{ico}</div>
-                  <div style={{ fontSize: 10, color: C.zinc400, marginTop: 2 }}>{label}</div>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: dark ? C.zinc200 : C.zinc700 }}>{val}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        {/* Tabs */}
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px", display: "flex", gap: 4 }}>
-          {["about","packages","reviews"].map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)} style={{
-              background: "transparent", border: "none", padding: "12px 20px",
-              borderBottom: `2px solid ${activeTab === tab ? C.gold : "transparent"}`,
-              color: activeTab === tab ? C.gold : C.zinc400,
-              fontSize: 14, fontWeight: 600, cursor: "pointer", textTransform: "capitalize"
-            }}>{tab}</button>
-          ))}
-        </div>
-      </div>
-
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 24px" }}>
-        {activeTab === "about" && (
-          <div style={{ maxWidth: 720 }}>
-            <Section title="About" dark={dark}>
-              <p style={{ color: dark ? C.zinc300 : C.zinc600, lineHeight: 1.8 }}>{m.bio}</p>
-            </Section>
-            <Section title="Achievements" dark={dark}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {m.achievements.map(a => (
-                  <div key={a} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ color: C.gold, fontSize: 16 }}>🏆</span>
-                    <span style={{ color: dark ? C.zinc200 : C.zinc700, fontSize: 14 }}>{a}</span>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          </div>
-        )}
-        {activeTab === "packages" && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, maxWidth: 900 }}>
-            {packages.map(pkg => (
-              <div key={pkg.name} style={{
-                background: dark ? C.darkCard : "#fff",
-                border: `2px solid ${pkg.popular ? C.gold : (dark ? C.darkBorder : C.zinc200)}`,
-                borderRadius: 16, padding: 24, position: "relative",
-                boxShadow: pkg.popular ? `0 8px 32px ${C.gold}20` : "none"
-              }}>
-                {pkg.popular && <div style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: C.gold, color: "#fff", borderRadius: 20, padding: "4px 16px", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>⭐ Most Popular</div>}
-                <div style={{ fontSize: 16, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 4 }}>{pkg.name}</div>
-                <div style={{ fontSize: 13, color: C.zinc400, marginBottom: 16 }}>⏱ {pkg.duration}</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: dark ? "#fff" : C.dark, marginBottom: 16 }}>₹{pkg.price}</div>
-                {pkg.features.map(f => (
-                  <div key={f} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-                    <span style={{ color: C.green, fontSize: 14 }}>✓</span>
-                    <span style={{ fontSize: 13, color: dark ? C.zinc300 : C.zinc600 }}>{f}</span>
-                  </div>
-                ))}
-                <button onClick={() => setPage("booking")} style={{
-                  width: "100%", marginTop: 16,
-                  background: pkg.popular ? `linear-gradient(135deg, ${C.gold}, #B8740A)` : "transparent",
-                  border: pkg.popular ? "none" : `1.5px solid ${dark ? C.darkBorder : C.zinc300}`,
-                  borderRadius: 10, padding: "11px",
-                  color: pkg.popular ? "#fff" : (dark ? C.zinc200 : C.zinc700),
-                  fontSize: 13, fontWeight: 700, cursor: "pointer",
-                  boxShadow: pkg.popular ? `0 6px 20px ${C.gold}40` : "none"
-                }}>Book This Package</button>
-              </div>
-            ))}
-          </div>
-        )}
-        {activeTab === "reviews" && (
-          <div style={{ maxWidth: 720 }}>
-            {TESTIMONIALS.map((t, i) => (
-              <div key={i} style={{
-                background: dark ? C.darkCard : "#fff",
-                border: `1px solid ${dark ? C.darkBorder : C.zinc200}`,
-                borderRadius: 12, padding: 20, marginBottom: 16
-              }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-                  <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                    <Avatar initials={t.avatar} size={36} color={C.gold} />
-                    <div>
-                      <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 14 }}>{t.name}</div>
-                      <div style={{ fontSize: 12, color: C.zinc400 }}>{t.uni}</div>
-                    </div>
-                  </div>
-                  <StarRating rating={t.rating} size={13} />
-                </div>
-                <p style={{ color: dark ? C.zinc300 : C.zinc600, fontSize: 14, lineHeight: 1.7, margin: 0 }}>{t.text}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-const Section = ({ title, children, dark }) => (
-  <div style={{ marginBottom: 32 }}>
-    <h3 style={{ fontSize: 16, fontWeight: 700, color: dark ? "#fff" : C.dark, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc100}` }}>{title}</h3>
-    {children}
-  </div>
-);
-
 // ─── 4. BOOKING PAGE ─────────────────────────────────────────────────────────
-const BookingPage = ({ mentor, setPage, dark }) => {
+const BookingPage = ({ mentor, sessionType, setPage, dark }) => {
   const [step, setStep] = useState(1);
-  const [selectedPkg, setSelectedPkg] = useState(1);
+  const [selectedPkg, setSelectedPkg] = useState(sessionType);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const m = mentor;
 
   const slots = ["9:00 AM","10:00 AM","11:30 AM","2:00 PM","3:30 PM","5:00 PM","7:00 PM"];
-  const packages = [
-    { id: 0, name: "Quick Chat", duration: "30 min", price: Math.round(m.price * 0.5) },
-    { id: 1, name: "Deep Dive", duration: "60 min", price: m.price },
-    { id: 2, name: "Bootcamp Pack", duration: "3 × 60 min", price: Math.round(m.price * 2.5) },
-  ];
+  const packages = getSessionTypes(m);
 
   return (
     <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 80, paddingBottom: 60 }}>
@@ -985,9 +776,10 @@ const AuthPage = ({ dark }) => {
 // ─── APP SHELL ────────────────────────────────────────────────────────────────
 export default function App() {
   const [page, setPage] = useState("landing");
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [line, setLine] = useState("all");
+  const [sessionType, setSessionType] = useState(ONE_HOUR);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -996,15 +788,22 @@ export default function App() {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
 
+  // Opens the booking page with the senior and the session length already picked
+  const book = (mentor, type = ONE_HOUR) => {
+    setSelectedMentor(mentor);
+    setSessionType(type);
+    setPage("booking");
+  };
+
   const renderPage = () => {
     const needsMentor = page === "profile" || page === "booking";
     const currentPage = needsMentor && !selectedMentor ? "discovery" : page;
 
     switch (currentPage) {
       case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
-      case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} />;
-      case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} dark={dark} />;
-      case "booking": return <BookingPage mentor={selectedMentor} setPage={setPage} dark={dark} />;
+      case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} onBook={book} />;
+      case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} setLine={setLine} onBook={book} />;
+      case "booking": return <BookingPage mentor={selectedMentor} sessionType={sessionType} setPage={setPage} dark={dark} />;
       case "dashboard": return <DashboardPage setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;

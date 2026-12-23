@@ -18,6 +18,19 @@ const Logo = () => (
   </svg>
 );
 
+const SunIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <circle cx="10" cy="10" r="3.6" />
+    <path d="M10 1.8v1.8M10 16.4v1.8M1.8 10h1.8M16.4 10h1.8M4.2 4.2l1.3 1.3M14.5 14.5l1.3 1.3M4.2 15.8l1.3-1.3M14.5 5.5l1.3-1.3" />
+  </svg>
+);
+
+const MoonIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16.8 12.2A7.2 7.2 0 0 1 7.8 3.2a7.2 7.2 0 1 0 9 9z" />
+  </svg>
+);
+
 export default function Nav({ page, setPage, dark, setDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
@@ -44,6 +57,15 @@ export default function Nav({ page, setPage, dark, setDark }) {
         </button>
 
         <button
+          className="nav-theme"
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+          title={dark ? "Switch to light mode" : "Switch to dark mode"}
+          onClick={() => setDark(!dark)}
+        >
+          {dark ? <SunIcon /> : <MoonIcon />}
+        </button>
+
+        <button
           className="nav-toggle"
           aria-expanded={menuOpen}
           aria-controls="main-menu"
@@ -67,10 +89,6 @@ export default function Nav({ page, setPage, dark, setDark }) {
               {link.label}
             </button>
           ))}
-
-          <button className="nav-link" onClick={() => setDark(!dark)}>
-            {dark ? "Light mode" : "Dark mode"}
-          </button>
 
           <button className="nav-signin" onClick={() => goTo("auth")}>
             Sign in
