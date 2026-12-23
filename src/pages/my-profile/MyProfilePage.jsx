@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchMyProfile, saveMyProfile } from "../../api/mentors";
 import NightWall from "../profile/NightWall";
+import HoursPicker from "./HoursPicker";
 import "./MyProfilePage.css";
 
 // Keep in step with TOPICS in backend/src/models/Mentor.js
@@ -19,6 +20,7 @@ const EMPTY = {
   achievements: [],
   price: 199,
   available: true,
+  hours: [],
 };
 
 const toLines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
@@ -31,6 +33,7 @@ function ProfileForm({ user, saved, onSaved }) {
     expertise: start.expertise,
     price: String(start.price),
     available: start.available,
+    hours: start.hours || [],
     // These two are lists, but people type them one per line
     experience: start.experience.split(" • ").join("\n"),
     achievements: start.achievements.join("\n"),
@@ -146,6 +149,8 @@ function ProfileForm({ user, saved, onSaved }) {
             />
           </label>
         </div>
+
+        <HoursPicker hours={form.hours} onChange={(hours) => change("hours", hours)} />
 
         <label className="my-profile-switch">
           <input

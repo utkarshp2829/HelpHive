@@ -1,4 +1,5 @@
 import { ratingText } from "../../utils/ratingText";
+import { DAYS, describeDay } from "../../utils/hours";
 import { findRoad } from "../../utils/roads";
 import BookingPanel from "./BookingPanel";
 import NightWall from "./NightWall";
@@ -26,6 +27,12 @@ export default function ProfilePage({ mentor, setPage, setLine, onBook }) {
     setPage("discovery");
   };
 
+  // The sample mentors were made before hours existed, so they have none
+  const freeDays = DAYS.map((day) => ({
+    name: day.name,
+    times: describeDay(mentor.hours || [], day.id),
+  })).filter((day) => day.times);
+
   return (
     <main className="profile">
       <button className="profile-back" onClick={() => setPage("discovery")}>
@@ -49,6 +56,12 @@ export default function ProfilePage({ mentor, setPage, setLine, onBook }) {
           <Section title="Can help with">
             <List items={mentor.expertise} />
           </Section>
+          {freeDays.length > 0 && (
+            <Section title="Usually free">
+              <List items={freeDays.map((day) => `${day.name}, ${day.times}`)} />
+              <p className="profile-muted">India time</p>
+            </Section>
+          )}
           {mentor.experience && (
             <Section title="Experience">
               <List items={mentor.experience.split(" • ")} />

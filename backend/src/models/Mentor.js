@@ -8,6 +8,20 @@ const TOPICS = [
     "Core Engineering", "Hackathons", "Product", "Startups", "Cricket", "Sports", "Fitness"
 ];
 
+// One free hour in a senior's week: { day: 1, hour: 19 } is Mondays at 7 PM, India time.
+// Days run from 0 (Sunday) to 6. The last session of a day starts at 11 PM.
+const wholeNumber = { validator: Number.isInteger, message: "Pick hours from the list" };
+const freeHourSchema = new mongoose.Schema(
+    {
+        day: { type: Number, required: true, min: [0, "Pick hours from the list"], max: [6, "Pick hours from the list"], validate: wholeNumber },
+        hour: { type: Number, required: true, min: [8, "Pick hours from the list"], max: [23, "Pick hours from the list"], validate: wholeNumber }
+    },
+    { _id: false }
+);
+
+const hasNoRepeats = (hours) =>
+    new Set(hours.map((item) => `${item.day}-${item.hour}`)).size === hours.length;
+
 const atMost = (limit) => (list) => list.length <= limit;
 
 const mentorSchema = new mongoose.Schema(
@@ -53,6 +67,10 @@ const mentorSchema = new mongoose.Schema(
             validate: { validator: Number.isInteger, message: "Price must be a whole number" }
         },
         available: { type: Boolean, default: true },
+        hours: {
+            type: [freeHourSchema],
+            validate: { validator: hasNoRepeats, message: "The same hour is listed twice" }
+        },
         badge: { type: String, default: "" },
         rating: { type: Number, default: 0, min: 0, max: 5 },
         sessions: { type: Number, default: 0, min: 0 },

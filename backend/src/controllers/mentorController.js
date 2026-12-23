@@ -13,7 +13,7 @@ async function getMentors(req, res) {
 
 // A senior can change these and nothing else. Rating, sessions and badge are
 // left out on purpose, so sending them does nothing.
-const EDITABLE = ["university", "bio", "experience", "expertise", "achievements", "price", "available"];
+const EDITABLE = ["university", "bio", "experience", "expertise", "achievements", "price", "available", "hours"];
 
 const getInitials = (name) =>
     name.split(/\s+/).map((word) => word[0]).slice(0, 2).join("").toUpperCase();

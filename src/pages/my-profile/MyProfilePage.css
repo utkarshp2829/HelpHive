@@ -150,6 +150,59 @@
   cursor: default;
 }
 
+/* ─── The week: every free hour is a lit window ──────────────────────────── */
+.hours-picker {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.hours-picker th {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.hours-picker tbody th {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hours-picker thead td,
+.hours-picker tbody th {
+  width: 56px;
+}
+
+.hours-picker td {
+  padding: 0;
+}
+
+.my-profile .hours-picker input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--soft);
+  cursor: pointer;
+}
+
+.my-profile .hours-picker input:hover {
+  border-color: var(--ink);
+}
+
+.my-profile .hours-picker input:checked {
+  border-color: #c98a3c;
+  background: var(--lamp);
+}
+
+.hours-count {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
 /* ─── The preview ────────────────────────────────────────────────────────── */
 .my-profile aside {
   position: sticky;
