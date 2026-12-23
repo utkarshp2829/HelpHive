@@ -1,6 +1,7 @@
 /* ─── Shared pieces ──────────────────────────────────────────────────────── */
 .landing {
-  font-size: 18px;
+  --section-gap: clamp(48px, 4.7vw, 80px); /* the same space above and below every section */
+  font-size: 17px;
   line-height: 1.5;
   overflow: hidden;
 }
@@ -12,8 +13,9 @@
 }
 
 .landing-title {
-  font-size: clamp(34px, 3.9vw, 56px);
-  font-weight: 500;
+  font-size: clamp(30px, 2.6vw, 44px);
+  font-weight: 400;
+  text-wrap: balance;
   letter-spacing: -0.032em;
   line-height: 1.02;
 }
@@ -33,12 +35,12 @@
   border-radius: 99px;
   background: var(--lamp);
   color: #12303a;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .landing .text-button {
   min-height: 32px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -59,7 +61,7 @@
 }
 .hero h1 {
   font-size: clamp(50px, 6.4vw, 98px);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.032em;
   line-height: 0.96;
   /* Big letters carry a sliver of space on their left; this cancels it */
@@ -83,7 +85,7 @@
 .hero-actions a {
   padding: 12px 0;
   color: inherit;
-  font-weight: 500;
+  font-weight: 400;
   text-underline-offset: 6px;
 }
 
@@ -118,7 +120,7 @@
   color: #12303a;
   font-size: max(14px, 1.12vw);
   line-height: 1;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .scene-tag-left {
@@ -165,7 +167,7 @@
   border-radius: 99px;
   color: #dce8e8;
   font-size: clamp(15px, 1.18vw, 22px);
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -186,21 +188,22 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 30px 44px;
-  padding-top: clamp(40px, 4.4vw, 64px);
-  padding-bottom: clamp(40px, 4.4vw, 64px);
-  font-size: 20px;
+  padding-top: var(--section-gap);
+  padding-bottom: var(--section-gap);
+  font-size: 17px;
 }
 
 .this-sem h2 {
   margin-bottom: 10px;
   color: var(--muted);
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 400;
 }
 
 .this-sem .this-sem-coming {
-  font-size: 31px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 400;
+  text-wrap: balance;
   letter-spacing: -0.032em;
   line-height: 1.14;
 }
@@ -211,24 +214,24 @@
 
 /* ─── The road splits ────────────────────────────────────────────────────── */
 .roads {
-  padding: clamp(52px, 6vw, 88px) 0;
+  padding: var(--section-gap) 0;
   background: var(--soft);
 }
 
 .roads-intro {
   margin: 12px 0 36px;
   color: var(--muted);
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .road-map {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: 44px;
-  fill: var(--ink);
-  font-size: 17px;
-  font-weight: 500;
+    margin-bottom: clamp(100px, 3.8vw, 64px);
+  fill: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .roads-list {
@@ -239,16 +242,18 @@
 
 .landing .road {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px;
+  grid-template-columns: minmax(0, 1fr) 64px;
   grid-template-rows: 1fr;
   gap: 20px;
   align-items: start;
-  padding-top: 22px;
-  border-top: 5px solid var(--line);
+  padding-top: 18px;
+  border-top: 3px solid var(--line);
 }
 
 .road img {
   align-self: end;
+  width: 64px;
+  height: auto;
 }
 
 .road-title,
@@ -259,7 +264,7 @@
 
 .road-title {
   margin-bottom: 10px;
-  font-size: 30px;
+  font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.032em;
   line-height: 1.02;
@@ -274,6 +279,7 @@
 .road-text {
   margin-bottom: 14px;
   color: var(--muted);
+  font-size: 16px;
 }
 
 .road-stops {
@@ -281,7 +287,7 @@
 }
 
 .road strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .landing .road .road-title {
@@ -294,8 +300,8 @@
   grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
   gap: 48px 88px;
   align-items: center;
-  padding-top: clamp(56px, 6.5vw, 96px);
-  padding-bottom: clamp(56px, 6.5vw, 96px);
+  padding-top: var(--section-gap);
+  padding-bottom: var(--section-gap);
 }
 
 .how-steps {
@@ -322,7 +328,7 @@
   box-sizing: border-box;
   width: 24px;
   height: 24px;
-  border: 5px solid var(--button);
+  border: 3px solid var(--button);
   border-radius: 50%;
   background: var(--bg);
 }
@@ -343,15 +349,16 @@
 
 .how-steps h3 {
   margin-bottom: 6px;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 
 .how-steps p {
   max-width: 30em;
   color: var(--muted);
-  font-size: 19px;
+  font-size: 17px;
+  text-wrap: pretty;
 }
 
 .notes {
@@ -367,8 +374,8 @@
 }
 
 .notes h3 {
-  font-size: 21px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .notes header p {
@@ -387,27 +394,33 @@
   color: #ffffff;
 }
 
+/* In dark mode the page behind it is almost the same colour, so lift it a little */
+:root[data-theme="dark"] .leave-light {
+  background: var(--soft);
+}
+
 .leave-light .landing-wrap {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
   gap: 48px 88px;
   align-items: center;
-  padding-top: clamp(48px, 5vw, 80px);
-  padding-bottom: clamp(48px, 5vw, 80px);
+  padding-top: var(--section-gap);
+  padding-bottom: var(--section-gap);
 }
 
 .leave-light img {
   display: block;
   width: 100%;
   height: auto;
-  border: 12px solid #1d4a54;
-  border-bottom-width: 22px;
+  max-width: 620px;
+  border: 8px solid #1d4a54;
+  border-bottom-width: 14px;
 }
 
 .leave-light p {
   max-width: 30em;
   margin: 18px 0 28px;
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .landing-footer {
@@ -445,8 +458,23 @@
     font-size: 17px;
     transform: none;
   }
+}
 
-  /* The wide map can't be read at this size, so each road lists its stops */
+/* The labels grow a little as the map shrinks, so they stay readable */
+@media (max-width: 1500px) {
+  .road-map {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .road-map {
+    font-size: 19px;
+  }
+}
+
+/* The wide map can't be read at this size, so each road lists its stops */
+@media (max-width: 1024px) {
   .road-map {
     display: none;
   }
