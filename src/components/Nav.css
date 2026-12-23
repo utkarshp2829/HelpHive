@@ -8,10 +8,8 @@
 }
 
 .nav-inner {
-  max-width: 1360px;
   height: 64px;
-  margin: 0 auto;
-  padding: 0 clamp(20px, 4.4vw, 64px);
+  margin: 0 max(20px, 4.4vw);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,4 +101,11 @@
     margin-top: 8px;
     font-size: 18px;
   }
+}
+.nav-over-sky {
+  --bg: #0d2731;
+  --ink: #ffffff;
+  --rule: #0d2731;
+  --button: #ffd27a;
+  --button-text: #12303a;
 }

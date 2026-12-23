@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./Nav.css";
 
 const LINKS = [
@@ -20,6 +20,15 @@ const Logo = () => (
 
 export default function Nav({ page, setPage, dark, setDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > 500);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const overSky = page === "landing" && !pastHero;
 
   const goTo = (nextPage) => {
     setPage(nextPage);
@@ -27,7 +36,7 @@ export default function Nav({ page, setPage, dark, setDark }) {
   };
 
   return (
-    <header className="nav">
+    <header className={overSky ? "nav nav-over-sky" : "nav"}>
       <div className="nav-inner">
         <button className="nav-brand" onClick={() => goTo("landing")}>
           <Logo />

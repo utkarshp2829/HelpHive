@@ -8,6 +8,9 @@
   --button: #12303a;
   --button-text: #ffffff;
   --lamp: #ffd27a;
+  --placements: #b8740a;
+  --studies: #be4a35;
+  --build: #2a7f78;
 }
 
 :root[data-theme="dark"] {
@@ -18,6 +21,9 @@
   --rule: #2c4c56;
   --button: #ffd27a;
   --button-text: #12303a;
+  --placements: #f0b24e;
+  --studies: #f08d74;
+  --build: #6cc3b8;
 }
 
 /* ─── Base styles for the whole app ──────────────────────────────────────── */
