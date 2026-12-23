@@ -1,27 +1,28 @@
 import { useState, useEffect, useRef } from "react";
 import ApiTest from "./ApiTest";
+import Nav from "./components/Nav";
 import { useMentors } from "./hooks/useMentors";
 import { filterMentors } from "./utils/filterMentors";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
-  gold: "#F59E0B",
-  goldLight: "#FCD34D",
-  cream: "#FFF7E6",
-  dark: "#111827",
-  darkCard: "#1F2937",
-  darkBorder: "#374151",
-  green: "#10B981",
-  zinc50: "#FAFAFA",
-  zinc100: "#F4F4F5",
-  zinc200: "#E4E4E7",
-  zinc300: "#D4D4D8",
-  zinc400: "#A1A1AA",
-  zinc500: "#71717A",
-  zinc600: "#52525B",
-  zinc700: "#3F3F46",
-  zinc800: "#27272A",
-  zinc900: "#18181B",
+  gold: "#B8740A",
+  goldLight: "#FFD27A",
+  cream: "#FFF3D6",
+  dark: "#12303A",
+  darkCard: "#17363F",
+  darkBorder: "#2C4C56",
+  green: "#2A7F78",
+  zinc50: "#F6FAF9",
+  zinc100: "#EDF4F3",
+  zinc200: "#CFDDDC",
+  zinc300: "#B7C9C9",
+  zinc400: "#6F888D",
+  zinc500: "#5B737A",
+  zinc600: "#4A636B",
+  zinc700: "#33505A",
+  zinc800: "#1D3F49",
+  zinc900: "#12303A",
 };
 
 // ─── College Configuration ─────────────────────────────────────────────────
@@ -123,7 +124,7 @@ const MentorCard = ({ mentor, onClick, dark }) => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        background: dark ? (hovered ? C.darkCard : "#1a1f2e") : (hovered ? "#fffbf0" : "#fff"),
+        background: dark ? (hovered ? C.darkCard : "#17363F") : (hovered ? "#fffbf0" : "#fff"),
         border: `1.5px solid ${hovered ? C.gold + "60" : (dark ? C.darkBorder : C.zinc200)}`,
         borderRadius: 16, padding: "20px", cursor: "pointer",
         transition: "all 0.2s ease",
@@ -166,81 +167,6 @@ const MentorCard = ({ mentor, onClick, dark }) => {
     </div>
   );
 };
-
-// ─── NAV ─────────────────────────────────────────────────────────────────────
-const Nav = ({ page, setPage, dark, setDark }) => {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => {
-    const h = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", h);
-    return () => window.removeEventListener("scroll", h);
-  }, []);
-
-  const navBg = dark
-    ? scrolled ? "rgba(17,24,39,0.95)" : "transparent"
-    : scrolled ? "rgba(255,255,255,0.95)" : "transparent";
-
-  return (
-    <nav style={{
-      position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000,
-      background: navBg, backdropFilter: scrolled ? "blur(12px)" : "none",
-      borderBottom: scrolled ? `1px solid ${dark ? C.darkBorder : C.zinc200}` : "none",
-      transition: "all 0.3s", padding: "0 24px",
-    }}>
-      <div style={{ maxWidth: 1200, margin: "0 auto", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div onClick={() => setPage("landing")} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: `linear-gradient(135deg, ${C.gold}, ${C.goldLight})`,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 18, boxShadow: `0 4px 12px ${C.gold}40`
-          }}>🐝</div>
-          <span style={{ fontWeight: 800, fontSize: 20, color: dark ? "#fff" : C.dark, letterSpacing: "-0.03em" }}>
-            Help<span style={{ color: C.gold }}>Hive</span>
-          </span>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {[
-            ["🔍 Find Mentors","discovery"],
-            ["📊 Dashboard","dashboard"],
-            ["💬 Chat","chat"],
-            ["🎥 Session","video"],
-          ].map(([label, p]) => (
-            <button key={p} onClick={() => setPage(p)} style={{
-              background: page === p ? C.gold + "15" : "transparent",
-              border: "none", borderRadius: 8, padding: "6px 12px",
-              color: page === p ? C.gold : (dark ? C.zinc300 : C.zinc600),
-              fontWeight: page === p ? 600 : 500, fontSize: 13, cursor: "pointer",
-              display: window.innerWidth < 768 ? "none" : "flex", alignItems: "center", gap: 4
-            }}>{label}</button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={() => setDark(!dark)} style={{
-            width: 36, height: 36, borderRadius: 8, border: `1px solid ${dark ? C.darkBorder : C.zinc200}`,
-            background: "transparent", cursor: "pointer", fontSize: 16,
-            color: dark ? C.zinc300 : C.zinc600, display: "flex", alignItems: "center", justifyContent: "center"
-          }}>{dark ? "☀️" : "🌙"}</button>
-          <button onClick={() => setPage("auth")} style={{
-            background: "transparent", border: `1.5px solid ${dark ? C.darkBorder : C.zinc300}`,
-            borderRadius: 8, padding: "7px 14px", color: dark ? C.zinc200 : C.zinc700,
-            fontSize: 13, fontWeight: 600, cursor: "pointer"
-          }}>Sign in</button>
-          <button onClick={() => setPage("discovery")} style={{
-            background: `linear-gradient(135deg, ${C.gold}, #E8960A)`,
-            border: "none", borderRadius: 8, padding: "8px 16px",
-            color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
-            boxShadow: `0 4px 14px ${C.gold}40`
-          }}>Find Mentor ✦</button>
-        </div>
-      </div>
-    </nav>
-  );
-};
-
 // ─── 1. LANDING PAGE ──────────────────────────────────────────────────────────
 const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
   const { mentors, error } = useMentors();
@@ -258,12 +184,12 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
   };
 
   return (
-    <div style={{ background: dark ? "#0d1117" : "#fff" }}>
+    <div style={{ background: dark ? "#0F2730" : "#fff" }}>
       {/* HERO */}
       <section style={{
         minHeight: "100vh", display: "flex", alignItems: "center",
         background: dark
-          ? "radial-gradient(ellipse 80% 60% at 50% 0%, #1a1200 0%, #0d1117 60%)"
+          ? "radial-gradient(ellipse 80% 60% at 50% 0%, #1a1200 0%, #0F2730 60%)"
           : "radial-gradient(ellipse 80% 60% at 50% 0%, #fffbef 0%, #fff 60%)",
         paddingTop: 80
       }}>
@@ -285,7 +211,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
               </p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <button onClick={() => setPage("discovery")} style={{
-                  background: `linear-gradient(135deg, ${C.gold}, #E8960A)`,
+                  background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
                   border: "none", borderRadius: 12, padding: "14px 28px",
                   color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer",
                   boxShadow: `0 8px 24px ${C.gold}40`, display: "flex", alignItems: "center", gap: 8
@@ -350,7 +276,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
               {/* Floating stats */}
               <div style={{
                 position: "absolute", top: 80, right: 0,
-                background: `linear-gradient(135deg, ${C.gold}, #E8960A)`,
+                background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
                 borderRadius: 12, padding: "10px 16px",
                 boxShadow: `0 8px 24px ${C.gold}50`
               }}>
@@ -370,7 +296,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
       </section>
 
       {/* CATEGORIES */}
-      <section style={{ padding: "80px 0", background: dark ? "#111827" : C.zinc50 }}>
+      <section style={{ padding: "80px 0", background: dark ? "#12303A" : C.zinc50 }}>
         <div style={s.section}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.gold, letterSpacing: "0.1em", marginBottom: 8 }}>EXPLORE AREAS</div>
@@ -386,7 +312,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
       </section>
 
       {/* FEATURED MENTORS */}
-      <section style={{ padding: "80px 0", background: dark ? "#0d1117" : "#fff" }}>
+      <section style={{ padding: "80px 0", background: dark ? "#0F2730" : "#fff" }}>
         <div style={s.section}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 40 }}>
             <div>
@@ -409,7 +335,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
       </section>
 
       {/* HOW IT WORKS */}
-      <section style={{ padding: "80px 0", background: dark ? "#111827" : C.cream }}>
+      <section style={{ padding: "80px 0", background: dark ? "#12303A" : C.cream }}>
         <div style={s.section}>
           <div style={{ textAlign: "center", marginBottom: 60 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.gold, letterSpacing: "0.1em", marginBottom: 8 }}>SIMPLE PROCESS</div>
@@ -439,7 +365,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
       </section>
 
       {/* TESTIMONIALS */}
-      <section style={{ padding: "80px 0", background: dark ? "#0d1117" : "#fff" }}>
+      <section style={{ padding: "80px 0", background: dark ? "#0F2730" : "#fff" }}>
         <div style={s.section}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.gold, letterSpacing: "0.1em", marginBottom: 8 }}>REAL STORIES</div>
@@ -481,7 +407,7 @@ const LandingPage = ({ setPage, setSelectedMentor, dark }) => {
       <section style={{ padding: "80px 24px" }}>
         <div style={{
           maxWidth: 900, margin: "0 auto",
-          background: `linear-gradient(135deg, ${C.gold}, #E8960A)`,
+          background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
           borderRadius: 24, padding: "60px 48px", textAlign: "center",
           boxShadow: `0 24px 64px ${C.gold}40`
         }}>
@@ -542,7 +468,7 @@ const CategoryCard = ({ cat, dark, onClick }) => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        background: hovered ? cat.color + "15" : (dark ? "#1a1f2e" : "#fff"),
+        background: hovered ? cat.color + "15" : (dark ? "#17363F" : "#fff"),
         border: `1.5px solid ${hovered ? cat.color + "50" : (dark ? C.darkBorder : C.zinc200)}`,
         borderRadius: 14, padding: "20px 16px", cursor: "pointer", textAlign: "center",
         transition: "all 0.2s", transform: hovered ? "translateY(-3px)" : "none",
@@ -573,9 +499,9 @@ const DiscoveryPage = ({ setPage, setSelectedMentor, dark }) => {
   };
 
   return (
-    <div style={{ background: dark ? "#0d1117" : C.zinc50, minHeight: "100vh", paddingTop: 80 }}>
+    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 80 }}>
       {/* Header */}
-      <div style={{ background: dark ? "#111827" : "#fff", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 24px" }}>
+      <div style={{ background: dark ? "#12303A" : "#fff", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 24px" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 4 }}>Find Your Mentor</h1>
           <p style={{ color: C.zinc400, fontSize: 14 }}>{filtered.length} {filtered.length === 1 ? "mentor" : "mentors"} found</p>
@@ -653,10 +579,10 @@ const ProfilePage = ({ mentor, setPage, dark }) => {
   ];
 
   return (
-    <div style={{ background: dark ? "#0d1117" : C.zinc50, minHeight: "100vh", paddingTop: 64 }}>
+    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 64 }}>
       {/* Profile Banner */}
       <div style={{
-        background: dark ? "#111827" : "#fff",
+        background: dark ? "#12303A" : "#fff",
         borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`
       }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 24px", display: "grid", gridTemplateColumns: "1fr 320px", gap: 40, alignItems: "start" }}>
@@ -698,7 +624,7 @@ const ProfilePage = ({ mentor, setPage, dark }) => {
               ₹{Math.round(m.price * 0.5)} <span style={{ fontSize: 14, fontWeight: 500, color: C.zinc400 }}>/ 30 min</span>
             </div>
             <button onClick={() => setPage("booking")} style={{
-              width: "100%", background: `linear-gradient(135deg, ${C.gold}, #E8960A)`,
+              width: "100%", background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
               border: "none", borderRadius: 10, padding: "12px",
               color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer",
               boxShadow: `0 6px 20px ${C.gold}40`, marginBottom: 10
@@ -772,7 +698,7 @@ const ProfilePage = ({ mentor, setPage, dark }) => {
                 ))}
                 <button onClick={() => setPage("booking")} style={{
                   width: "100%", marginTop: 16,
-                  background: pkg.popular ? `linear-gradient(135deg, ${C.gold}, #E8960A)` : "transparent",
+                  background: pkg.popular ? `linear-gradient(135deg, ${C.gold}, #B8740A)` : "transparent",
                   border: pkg.popular ? "none" : `1.5px solid ${dark ? C.darkBorder : C.zinc300}`,
                   borderRadius: 10, padding: "11px",
                   color: pkg.popular ? "#fff" : (dark ? C.zinc200 : C.zinc700),
@@ -833,7 +759,7 @@ const BookingPage = ({ mentor, setPage, dark }) => {
   ];
 
   return (
-    <div style={{ background: dark ? "#0d1117" : C.zinc50, minHeight: "100vh", paddingTop: 80, paddingBottom: 60 }}>
+    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 80, paddingBottom: 60 }}>
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "0 24px" }}>
         {/* Progress */}
         <div style={{ marginBottom: 40 }}>
@@ -895,7 +821,7 @@ const BookingPage = ({ mentor, setPage, dark }) => {
                   </div>
                 ))}
               </div>
-              <button onClick={() => setStep(2)} style={{ width: "100%", marginTop: 24, background: `linear-gradient(135deg, ${C.gold}, #E8960A)`, border: "none", borderRadius: 12, padding: "14px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Continue →</button>
+              <button onClick={() => setStep(2)} style={{ width: "100%", marginTop: 24, background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 12, padding: "14px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Continue →</button>
             </div>
           )}
 
@@ -918,7 +844,7 @@ const BookingPage = ({ mentor, setPage, dark }) => {
               </div>
               <div style={{ display: "flex", gap: 12 }}>
                 <button onClick={() => setStep(1)} style={{ flex: 1, background: "transparent", border: `1.5px solid ${dark ? C.darkBorder : C.zinc300}`, borderRadius: 12, padding: "13px", color: dark ? C.zinc200 : C.zinc600, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>← Back</button>
-                <button onClick={() => selectedSlot && setStep(3)} style={{ flex: 2, background: selectedSlot ? `linear-gradient(135deg, ${C.gold}, #E8960A)` : C.zinc300, border: "none", borderRadius: 12, padding: "13px", color: "#fff", fontSize: 14, fontWeight: 700, cursor: selectedSlot ? "pointer" : "not-allowed", boxShadow: selectedSlot ? `0 6px 20px ${C.gold}40` : "none" }}>Continue →</button>
+                <button onClick={() => selectedSlot && setStep(3)} style={{ flex: 2, background: selectedSlot ? `linear-gradient(135deg, ${C.gold}, #B8740A)` : C.zinc300, border: "none", borderRadius: 12, padding: "13px", color: "#fff", fontSize: 14, fontWeight: 700, cursor: selectedSlot ? "pointer" : "not-allowed", boxShadow: selectedSlot ? `0 6px 20px ${C.gold}40` : "none" }}>Continue →</button>
               </div>
             </div>
           )}
@@ -943,7 +869,7 @@ const BookingPage = ({ mentor, setPage, dark }) => {
               </div>
               <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
                 <button onClick={() => setStep(2)} style={{ flex: 1, background: "transparent", border: `1.5px solid ${dark ? C.darkBorder : C.zinc300}`, borderRadius: 12, padding: "13px", color: dark ? C.zinc200 : C.zinc600, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>← Back</button>
-                <button onClick={() => setStep(4)} style={{ flex: 2, background: `linear-gradient(135deg, ${C.gold}, #E8960A)`, border: "none", borderRadius: 12, padding: "13px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Pay ₹{packages[selectedPkg].price} →</button>
+                <button onClick={() => setStep(4)} style={{ flex: 2, background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 12, padding: "13px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Pay ₹{packages[selectedPkg].price} →</button>
               </div>
             </div>
           )}
@@ -959,7 +885,7 @@ const BookingPage = ({ mentor, setPage, dark }) => {
                 <div style={{ fontSize: 13, color: C.zinc400, marginBottom: 4 }}>Meeting Link</div>
                 <div style={{ fontSize: 14, fontWeight: 600, color: C.gold }}>helphive.app/session/xyz-abc-123</div>
               </div>
-              <button onClick={() => setPage("dashboard")} style={{ width: "100%", background: `linear-gradient(135deg, ${C.gold}, #E8960A)`, border: "none", borderRadius: 12, padding: "14px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Go to Dashboard →</button>
+              <button onClick={() => setPage("dashboard")} style={{ width: "100%", background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 12, padding: "14px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Go to Dashboard →</button>
             </div>
           )}
         </div>
@@ -986,10 +912,10 @@ const DashboardPage = ({ setPage, setSelectedMentor, dark }) => {
   const maxEarning = Math.max(...earningsData.map(d => d.val));
 
   return (
-    <div style={{ background: dark ? "#0d1117" : C.zinc50, minHeight: "100vh", paddingTop: 64 }}>
+    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 64 }}>
       <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", minHeight: "calc(100vh - 64px)" }}>
         {/* Sidebar */}
-        <div style={{ background: dark ? "#111827" : "#fff", borderRight: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 16px" }}>
+        <div style={{ background: dark ? "#12303A" : "#fff", borderRight: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 16px" }}>
           <div style={{ display: "flex", gap: 6, background: dark ? C.zinc800 : C.zinc100, borderRadius: 10, padding: 4, marginBottom: 24 }}>
             {["mentee","mentor"].map(r => (
               <button key={r} onClick={() => setRole(r)} style={{
@@ -1158,9 +1084,9 @@ const ChatPage = ({ dark }) => {
   ];
 
   return (
-    <div style={{ background: dark ? "#0d1117" : "#fff", height: "100vh", display: "flex", paddingTop: 64 }}>
+    <div style={{ background: dark ? "#0F2730" : "#fff", height: "100vh", display: "flex", paddingTop: 64 }}>
       {/* Contacts Sidebar */}
-      <div style={{ width: 280, borderRight: `1px solid ${dark ? C.darkBorder : C.zinc200}`, display: "flex", flexDirection: "column", background: dark ? "#111827" : "#fff" }}>
+      <div style={{ width: 280, borderRight: `1px solid ${dark ? C.darkBorder : C.zinc200}`, display: "flex", flexDirection: "column", background: dark ? "#12303A" : "#fff" }}>
         <div style={{ padding: "16px 16px 12px" }}>
           <div style={{ fontWeight: 800, color: dark ? "#fff" : C.dark, fontSize: 15, marginBottom: 12 }}>💬 Messages</div>
           <input placeholder="Search conversations..." style={{
@@ -1179,7 +1105,7 @@ const ChatPage = ({ dark }) => {
             }}>
               <div style={{ position: "relative" }}>
                 <Avatar initials={c.avatar} size={38} color={c.color} />
-                {c.online && <div style={{ position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: "50%", background: C.green, border: "2px solid " + (dark ? "#111827" : "#fff") }} />}
+                {c.online && <div style={{ position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: "50%", background: C.green, border: "2px solid " + (dark ? "#12303A" : "#fff") }} />}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -1197,11 +1123,11 @@ const ChatPage = ({ dark }) => {
       {/* Chat Area */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         {/* Header */}
-        <div style={{ padding: "12px 20px", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`, display: "flex", alignItems: "center", justifyContent: "space-between", background: dark ? "#111827" : "#fff" }}>
+        <div style={{ padding: "12px 20px", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc200}`, display: "flex", alignItems: "center", justifyContent: "space-between", background: dark ? "#12303A" : "#fff" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
             <div style={{ position: "relative" }}>
               <Avatar initials="AS" size={36} color={C.gold} />
-              <div style={{ position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: "50%", background: C.green, border: "2px solid " + (dark ? "#111827" : "#fff") }} />
+              <div style={{ position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: "50%", background: C.green, border: "2px solid " + (dark ? "#12303A" : "#fff") }} />
             </div>
             <div>
               <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 14 }}>Arjun Sharma</div>
@@ -1210,19 +1136,19 @@ const ChatPage = ({ dark }) => {
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button style={{ background: dark ? C.zinc800 : C.zinc100, border: "none", borderRadius: 8, padding: "7px 12px", fontSize: 12, color: dark ? C.zinc200 : C.zinc600, cursor: "pointer", fontWeight: 600 }}>📅 Session at 4PM</button>
-            <button style={{ background: `linear-gradient(135deg, ${C.gold}, #E8960A)`, border: "none", borderRadius: 8, padding: "7px 14px", fontSize: 12, color: "#fff", cursor: "pointer", fontWeight: 700 }}>🎥 Join Session</button>
+            <button style={{ background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 8, padding: "7px 14px", fontSize: 12, color: "#fff", cursor: "pointer", fontWeight: 700 }}>🎥 Join Session</button>
           </div>
         </div>
 
         {/* Messages */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "20px", display: "flex", flexDirection: "column", gap: 12, background: dark ? "#0d1117" : C.zinc50 }}>
+        <div style={{ flex: 1, overflowY: "auto", padding: "20px", display: "flex", flexDirection: "column", gap: 12, background: dark ? "#0F2730" : C.zinc50 }}>
           {messages.map((msg, i) => (
             <div key={i} style={{ display: "flex", gap: 8, justifyContent: msg.from === "me" ? "flex-end" : "flex-start", alignItems: "flex-end" }}>
               {msg.from === "other" && <Avatar initials={msg.avatar || "AS"} size={28} color={C.gold} />}
               <div style={{ maxWidth: "65%" }}>
                 {msg.from === "other" && <div style={{ fontSize: 11, color: C.zinc400, marginBottom: 4 }}>{msg.name}</div>}
                 <div style={{
-                  background: msg.from === "me" ? `linear-gradient(135deg, ${C.gold}, #E8960A)` : (dark ? C.darkCard : "#fff"),
+                  background: msg.from === "me" ? `linear-gradient(135deg, ${C.gold}, #B8740A)` : (dark ? C.darkCard : "#fff"),
                   border: msg.from === "me" ? "none" : `1px solid ${dark ? C.darkBorder : C.zinc200}`,
                   borderRadius: msg.from === "me" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
                   padding: "10px 14px",
@@ -1254,7 +1180,7 @@ const ChatPage = ({ dark }) => {
         </div>
 
         {/* Input */}
-        <div style={{ padding: "14px 20px", borderTop: `1px solid ${dark ? C.darkBorder : C.zinc200}`, background: dark ? "#111827" : "#fff", display: "flex", gap: 10, alignItems: "flex-end" }}>
+        <div style={{ padding: "14px 20px", borderTop: `1px solid ${dark ? C.darkBorder : C.zinc200}`, background: dark ? "#12303A" : "#fff", display: "flex", gap: 10, alignItems: "flex-end" }}>
           <div style={{ display: "flex", gap: 8 }}>
             {["📎","😊"].map(ico => (
               <button key={ico} style={{ background: "transparent", border: "none", fontSize: 18, cursor: "pointer", padding: "6px" }}>{ico}</button>
@@ -1270,7 +1196,7 @@ const ChatPage = ({ dark }) => {
             }}
           />
           <button onClick={send} style={{
-            background: `linear-gradient(135deg, ${C.gold}, #E8960A)`, border: "none",
+            background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none",
             borderRadius: 10, width: 40, height: 40, display: "flex", alignItems: "center",
             justifyContent: "center", cursor: "pointer", fontSize: 16,
             boxShadow: `0 4px 12px ${C.gold}40`, flexShrink: 0
@@ -1298,7 +1224,7 @@ const VideoPage = ({ dark }) => {
   return (
     <div style={{ background: "#0a0e17", minHeight: "100vh", display: "flex", flexDirection: "column", paddingTop: 64 }}>
       {/* Top Bar */}
-      <div style={{ background: "#111827", borderBottom: "1px solid #1F2937", padding: "10px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ background: "#12303A", borderBottom: "1px solid #1F2937", padding: "10px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 16 }}>🐝</span>
           <span style={{ color: "#fff", fontWeight: 700, fontSize: 14 }}>HelpHive Session</span>
@@ -1346,7 +1272,7 @@ const VideoPage = ({ dark }) => {
 
         {/* Notes / Chat Panel */}
         {chatOpen && (
-          <div style={{ width: 300, background: "#111827", borderLeft: "1px solid #1F2937", display: "flex", flexDirection: "column" }}>
+          <div style={{ width: 300, background: "#12303A", borderLeft: "1px solid #1F2937", display: "flex", flexDirection: "column" }}>
             <div style={{ padding: "14px 16px", borderBottom: "1px solid #1F2937" }}>
               <div style={{ color: "#fff", fontWeight: 700, fontSize: 14 }}>📝 Session Notes</div>
               <div style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>Auto-saved to your dashboard</div>
@@ -1371,7 +1297,7 @@ const VideoPage = ({ dark }) => {
       </div>
 
       {/* Controls Bar */}
-      <div style={{ background: "#111827", borderTop: "1px solid #1F2937", padding: "14px 20px", display: "flex", justifyContent: "center", alignItems: "center", gap: 12 }}>
+      <div style={{ background: "#12303A", borderTop: "1px solid #1F2937", padding: "14px 20px", display: "flex", justifyContent: "center", alignItems: "center", gap: 12 }}>
         {[
           { ico: muted ? "🔇" : "🎤", label: muted ? "Unmute" : "Mute", action: () => setMuted(p=>!p), active: muted },
           { ico: camOff ? "📷" : "📹", label: camOff ? "Start Cam" : "Stop Cam", action: () => setCamOff(p=>!p), active: camOff },
@@ -1414,7 +1340,7 @@ const AuthPage = ({ dark }) => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1fr", background: dark ? "#0d1117" : "#fff", paddingTop: 64 }}>
+    <div style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1fr", background: dark ? "#0F2730" : "#fff", paddingTop: 64 }}>
       {/* Left Panel */}
       <div style={{
         background: `linear-gradient(135deg, ${C.gold}15, ${C.gold}05)`,
@@ -1492,14 +1418,14 @@ const AuthPage = ({ dark }) => {
               <input type="password" placeholder="••••••••" value={form.password} onChange={e => setForm(p => ({...p,password:e.target.value}))} style={inputStyle} />
             </div>
             <button style={{
-              width: "100%", background: `linear-gradient(135deg, ${C.gold}, #E8960A)`,
+              width: "100%", background: `linear-gradient(135deg, ${C.gold}, #B8740A)`,
               border: "none", borderRadius: 10, padding: "14px",
               color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer",
               boxShadow: `0 8px 24px ${C.gold}40`, marginTop: 4
             }}>{mode === "login" ? "Sign In →" : "Create Account →"}</button>
             <div style={{ position: "relative", textAlign: "center", margin: "4px 0" }}>
               <div style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 1, background: dark ? C.darkBorder : C.zinc200 }} />
-              <span style={{ background: dark ? "#0d1117" : "#fff", padding: "0 12px", fontSize: 12, color: C.zinc400, position: "relative" }}>or continue with</span>
+              <span style={{ background: dark ? "#0F2730" : "#fff", padding: "0 12px", fontSize: 12, color: C.zinc400, position: "relative" }}>or continue with</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {["🌐 Google","🐙 GitHub"].map(p => (
@@ -1526,6 +1452,9 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
+  useEffect(() => {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
 
   const renderPage = () => {
     const needsMentor = page === "profile" || page === "booking";
@@ -1545,18 +1474,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", minHeight: "100vh" }}>
-      <style>{`
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 3px; }
-        @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-        button { font-family: 'Inter', -apple-system, sans-serif; }
-        input, textarea, select { font-family: 'Inter', -apple-system, sans-serif; }
-      `}</style>
+  <div style={{ minHeight: "100vh" }}>
       <Nav page={page} setPage={setPage} dark={dark} setDark={setDark} />
       {renderPage()}
       <ApiTest />
