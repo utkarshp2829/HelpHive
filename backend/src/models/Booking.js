@@ -16,7 +16,20 @@ const bookingSchema = new mongoose.Schema(
             enum: ["waiting", "accepted", "declined", "cancelled", "expired"],
             default: "waiting"
         },
-        cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
+        // Where the two of them meet. Only sent to these two people.
+        meetLink: { type: String },
+        cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+
+        // The session room. Only the two people in the session can see it.
+        goal: { type: String, default: "" }, // what the student wants help with
+        notes: [
+            {
+                by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+                text: String,
+                at: { type: Date, default: Date.now }
+            }
+        ],
+        steps: [{ text: String, done: { type: Boolean, default: false } }] // things for the student to do
     },
     { timestamps: true }
 );

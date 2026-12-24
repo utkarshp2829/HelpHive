@@ -35,6 +35,13 @@
   font-weight: 500;
 }
 
+/* The Join link looks like the other main buttons */
+.my-line a.my-line-main {
+  display: inline-block;
+  line-height: 44px;
+  text-decoration: none;
+}
+
 .my-line .my-line-link {
   color: var(--muted);
   text-decoration: underline;
@@ -89,7 +96,7 @@
 }
 
 .my-line header .my-line-main {
-  margin-top: 20px;
+  margin: 20px 0 8px;
 }
 
 /* Two rows of seven, so the same weekday sits in the same column */
@@ -209,6 +216,42 @@
   align-items: center;
 }
 
+/* ─── The Google Meet link form ──────────────────────────────────────────── */
+.my-line-form {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 20px;
+  background: var(--soft);
+}
+
+.my-line-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--muted);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: inherit;
+}
+
+.my-line-form input::placeholder {
+  color: var(--muted);
+}
+
+.my-line-form a {
+  color: inherit;
+}
+
+.my-line-form .my-line-actions {
+  margin-top: 8px;
+}
+
+.my-line-problem {
+  color: var(--studies);
+}
+
 /* A list left alone on its row uses the whole width */
 @media (min-width: 961px) {
   .my-line-lists > :last-child:nth-child(odd) {
@@ -236,7 +279,7 @@
     grid-area: 1 / 1;
   }
 
-  .my-line-actions {
+  .my-line-booking > .my-line-actions {
     grid-area: 1 / 2 / span 2;
   }
 }
@@ -268,8 +311,8 @@
     line-height: 1.3;
   }
 
-  /* Accept and Decline go under the times, so the times fit on one line */
-  .my-line-actions:has(.my-line-main) {
+  /* Two buttons go under the times, so the times fit on one line */
+  .my-line-booking > .my-line-actions:has(button + button) {
     grid-area: 3 / 1;
     margin-top: 8px;
   }

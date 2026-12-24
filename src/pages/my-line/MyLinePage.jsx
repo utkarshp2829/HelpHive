@@ -37,7 +37,54 @@ function TwoWeeks({ sessions, now }) {
   );
 }
 
-function BookingList({ title, bookings, empty, children }) {
+// The senior gives us the link here, and we show it to the student
+function MeetLinkForm({ booking, saving, onSend, onClose }) {
+  const [link, setLink] = useState(booking.meetLink || "");
+  const [problem, setProblem] = useState("");
+  const inputId = `meet-link-${booking.id}`;
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setProblem(await onSend(link));
+  };
+
+  return (
+    <form className="my-line-form" onSubmit={submit}>
+      <label htmlFor={inputId}>Google Meet link for {firstName(booking)}</label>
+      <input
+        id={inputId}
+        value={link}
+        onChange={(event) => setLink(event.target.value)}
+        placeholder="meet.google.com/abc-defg-hij"
+        autoComplete="off"
+        autoFocus
+      />
+      {problem && (
+        <p className="my-line-problem" role="alert">
+          {problem}
+        </p>
+      )}
+      <p className="my-line-muted">
+        Open{" "}
+        <a href="https://meet.google.com" target="_blank" rel="noopener noreferrer">
+          Google Meet
+        </a>
+        , press New meeting, then “Create a meeting for later”, and copy the link. We’ll show it only to{" "}
+        {firstName(booking)}.
+      </p>
+      <div className="my-line-actions">
+        <button className="my-line-main" disabled={saving}>
+          {booking.status === "waiting" ? "Accept and send link" : "Send link"}
+        </button>
+        <button className="my-line-link" type="button" onClick={onClose}>
+          Back
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function BookingList({ title, bookings, empty, form, children }) {
   return (
     <section>
       <h2>{title}</h2>
@@ -56,7 +103,7 @@ function BookingList({ title, bookings, empty, children }) {
                 {booking.sessionName}, ₹{booking.price}
               </p>
             </div>
-            <div className="my-line-actions">{children(booking)}</div>
+            {form?.(booking) || <div className="my-line-actions">{children(booking)}</div>}
           </li>
         ))}
       </ul>
@@ -73,10 +120,11 @@ function describeEnding(booking) {
   return booking.youCancelled ? "You cancelled" : `${firstName(booking)} cancelled`;
 }
 
-export default function MyLinePage({ user, setPage }) {
+export default function MyLinePage({ user, setPage, onOpenRoom }) {
   const [bookings, setBookings] = useState(null); // null means still loading
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [linkFor, setLinkFor] = useState(null); // id of the booking whose link is being typed
   const [now] = useState(() => Date.now()); // when the page was opened
   const isSenior = user.role === "mentor";
 
@@ -95,23 +143,30 @@ export default function MyLinePage({ user, setPage }) {
     load();
   }, [load]);
 
-  const change = async (booking, status) => {
+  // Returns a message if the link needs fixing, so the form can show it
+  const change = async (booking, status, meetLink) => {
     const which = booking.starts.length === 1 ? "this session" : "all 3 sessions";
     const question = {
       declined: `Decline ${firstName(booking)}’s request? The time opens up for other students.`,
       cancelled: `Cancel ${which} with ${firstName(booking)}? You can’t undo this.`,
     }[status];
-    if (question && !window.confirm(question)) return;
+    if (question && !window.confirm(question)) return "";
 
     setSaving(true);
     setError("");
     try {
-      await changeBooking(booking.id, status);
+      await changeBooking(booking.id, { status, meetLink });
     } catch (err) {
+      if (err.status === 400) {
+        setSaving(false);
+        return err.message;
+      }
       setError(err.status ? err.message : "We can’t reach the server. Please try again in a minute.");
     }
     await load();
+    setLinkFor(null);
     setSaving(false);
+    return "";
   };
 
   if (!bookings) {
@@ -141,6 +196,31 @@ export default function MyLinePage({ user, setPage }) {
     .sort((a, b) => a.start.localeCompare(b.start));
   const next = sessions[0];
 
+  const linkForm = (booking) =>
+    linkFor === booking.id && (
+      <MeetLinkForm
+        booking={booking}
+        saving={saving}
+        onSend={(link) => change(booking, "accepted", link)}
+        onClose={() => setLinkFor(null)}
+      />
+    );
+
+  const roomButton = (booking) => (
+    <button className="my-line-link" onClick={() => onOpenRoom(booking.id)}>
+      Open room
+    </button>
+  );
+
+  const linkButton = (booking) =>
+    booking.youAre === "senior" ? (
+      <button className="my-line-link" onClick={() => setLinkFor(booking.id)}>
+        {booking.meetLink ? "Change link" : "Add Meet link"}
+      </button>
+    ) : (
+      !booking.meetLink && <p className="my-line-muted">Meet link not added yet</p>
+    );
+
   const cancelButton = (booking) =>
     new Date(booking.starts[0]) > now && (
       <button className="my-line-link" disabled={saving} onClick={() => change(booking, "cancelled")}>
@@ -157,6 +237,29 @@ export default function MyLinePage({ user, setPage }) {
               <h1>Your next session is with {firstName(next.booking)}</h1>
               <p>{describeTime(next.start, next.booking.minutes)}</p>
               <p className="my-line-muted">{next.booking.sessionName}, India time</p>
+              {next.booking.meetLink ? (
+                <>
+                  <a
+                    className="my-line-main"
+                    href={next.booking.meetLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Join on Google Meet
+                  </a>
+                  <p className="my-line-muted">
+                    {next.booking.youAre === "senior"
+                      ? `Join a few minutes early, so you can let ${firstName(next.booking)} in.`
+                      : `Join at the start time, and ${firstName(next.booking)} will let you in.`}
+                  </p>
+                </>
+              ) : (
+                <p>
+                  {next.booking.youAre === "senior"
+                    ? `Add a Meet link below, so ${firstName(next.booking)} can join.`
+                    : `${firstName(next.booking)} hasn’t added the Meet link yet.`}
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -195,6 +298,7 @@ export default function MyLinePage({ user, setPage }) {
           <BookingList
             title="Waiting for your answer"
             bookings={toAnswer}
+            form={linkForm}
             empty="No new requests. They’ll show up here."
           >
             {(booking) => (
@@ -202,7 +306,7 @@ export default function MyLinePage({ user, setPage }) {
                 <button
                   className="my-line-main"
                   disabled={saving}
-                  onClick={() => change(booking, "accepted")}
+                  onClick={() => setLinkFor(booking.id)}
                 >
                   Accept
                 </button>
@@ -221,9 +325,16 @@ export default function MyLinePage({ user, setPage }) {
         <BookingList
           title="Coming up"
           bookings={comingUp}
+          form={linkForm}
           empty={isSenior ? "Requests you accept show up here." : "Sessions show up here once a senior says yes."}
         >
-          {cancelButton}
+          {(booking) => (
+            <>
+              {roomButton(booking)}
+              {linkButton(booking)}
+              {cancelButton(booking)}
+            </>
+          )}
         </BookingList>
 
         {(!isSenior || asked.length > 0) && (
@@ -238,7 +349,12 @@ export default function MyLinePage({ user, setPage }) {
 
         {earlier.length > 0 && (
           <BookingList title="Earlier" bookings={earlier}>
-            {(booking) => <p className="my-line-muted">{describeEnding(booking)}</p>}
+            {(booking) => (
+              <>
+                <p className="my-line-muted">{describeEnding(booking)}</p>
+                {booking.status === "accepted" && roomButton(booking)}
+              </>
+            )}
           </BookingList>
         )}
       </div>

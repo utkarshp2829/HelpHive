@@ -5,7 +5,7 @@ const LINKS = [
   { page: "discovery", label: "Find a senior" },
   { page: "dashboard", label: "My line" },
   { page: "chat", label: "Chat" },
-  { page: "video", label: "Session" },
+  { page: "session", label: "Session" },
 ];
 
 const Logo = () => (

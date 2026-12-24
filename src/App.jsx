@@ -6,6 +6,7 @@ import ProfilePage from "./pages/profile/ProfilePage";
 import BookingPage from "./pages/booking/BookingPage";
 import AuthPage from "./pages/auth/AuthPage";
 import MyLinePage from "./pages/my-line/MyLinePage";
+import SessionPage from "./pages/session/SessionPage";
 import MyProfilePage from "./pages/my-profile/MyProfilePage";
 import { fetchCurrentUser, logoutUser } from "./api/auth";
 import { ONE_HOUR } from "./utils/sessionTypes";
@@ -234,124 +235,6 @@ const ChatPage = ({ dark }) => {
   );
 };
 
-// ─── 7. VIDEO PAGE ────────────────────────────────────────────────────────────
-const VideoPage = ({ dark }) => {
-  const [muted, setMuted] = useState(false);
-  const [camOff, setCamOff] = useState(false);
-  const [timer, setTimer] = useState(1847);
-  const [chatOpen, setChatOpen] = useState(true);
-  const [note, setNote] = useState("- DP recurrence relation\n- Memoization vs tabulation\n- Time complexity: O(n²)");
-
-  useEffect(() => {
-    const t = setInterval(() => setTimer(p => p + 1), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const fmt = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
-
-  return (
-    <div style={{ background: "#0a0e17", minHeight: "100vh", display: "flex", flexDirection: "column", paddingTop: 64 }}>
-      {/* Top Bar */}
-      <div style={{ background: "#12303A", borderBottom: "1px solid #1F2937", padding: "10px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 16 }}>🐝</span>
-          <span style={{ color: "#fff", fontWeight: 700, fontSize: 14 }}>HelpHive Session</span>
-          <span style={{ background: "#EF4444", borderRadius: 4, padding: "2px 8px", fontSize: 11, color: "#fff", fontWeight: 700 }}>● LIVE</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <div style={{ background: "#1F2937", borderRadius: 8, padding: "6px 14px", color: C.gold, fontSize: 14, fontWeight: 700, fontFamily: "monospace" }}>⏱ {fmt(timer)}</div>
-          <span style={{ color: "#6B7280", fontSize: 13 }}>Dynamic Programming • Arjun Sharma</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={() => setChatOpen(p => !p)} style={{ background: chatOpen ? C.gold+"20" : "#1F2937", border: `1px solid ${chatOpen ? C.gold+"40" : "#374151"}`, borderRadius: 8, padding: "6px 12px", color: chatOpen ? C.gold : "#9CA3AF", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>💬 Notes</button>
-        </div>
-      </div>
-
-      <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
-        {/* Video Area */}
-        <div style={{ flex: 1, padding: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, alignContent: "start" }}>
-          {/* Main video */}
-          <div style={{ gridColumn: "1 / -1", position: "relative", borderRadius: 16, overflow: "hidden", background: "linear-gradient(135deg, #1a1a2e, #16213e)", aspectRatio: "16/9", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ textAlign: "center" }}>
-              <Avatar initials="AS" size={72} color={C.gold} />
-              <div style={{ color: "#fff", fontWeight: 700, marginTop: 12, fontSize: 15 }}>Arjun Sharma</div>
-              <div style={{ color: "#9CA3AF", fontSize: 12 }}>IIT Delhi • DSA Expert</div>
-            </div>
-            <div style={{ position: "absolute", bottom: 12, left: 12, background: "rgba(0,0,0,0.7)", borderRadius: 8, padding: "4px 10px", color: "#fff", fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
-              <div style={{ width: 6, height: 6, borderRadius: "50%", background: C.green }} /> Arjun Sharma · Mentor
-            </div>
-          </div>
-          {/* Self video */}
-          <div style={{ position: "relative", borderRadius: 12, overflow: "hidden", background: camOff ? "#1F2937" : "linear-gradient(135deg, #2d1b69, #11998e)", aspectRatio: "16/9", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {camOff ? (
-              <div style={{ textAlign: "center" }}>
-                <Avatar initials="RP" size={40} color={"#8B5CF6"} />
-                <div style={{ color: "#9CA3AF", fontSize: 11, marginTop: 8 }}>Camera off</div>
-              </div>
-            ) : (
-              <div style={{ textAlign: "center" }}>
-                <Avatar initials="RP" size={40} color="#8B5CF6" />
-                <div style={{ color: "#fff", fontSize: 12, marginTop: 8 }}>You</div>
-              </div>
-            )}
-            <div style={{ position: "absolute", bottom: 8, left: 8, background: "rgba(0,0,0,0.7)", borderRadius: 6, padding: "3px 8px", color: "#fff", fontSize: 11 }}>You (Mentee)</div>
-          </div>
-        </div>
-
-        {/* Notes / Chat Panel */}
-        {chatOpen && (
-          <div style={{ width: 300, background: "#12303A", borderLeft: "1px solid #1F2937", display: "flex", flexDirection: "column" }}>
-            <div style={{ padding: "14px 16px", borderBottom: "1px solid #1F2937" }}>
-              <div style={{ color: "#fff", fontWeight: 700, fontSize: 14 }}>📝 Session Notes</div>
-              <div style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>Auto-saved to your dashboard</div>
-            </div>
-            <textarea
-              value={note} onChange={e => setNote(e.target.value)}
-              style={{
-                flex: 1, background: "transparent", border: "none", padding: 16,
-                color: "#D1D5DB", fontSize: 13, lineHeight: 1.7, resize: "none", outline: "none",
-                fontFamily: "monospace"
-              }}
-            />
-            <div style={{ padding: 12, borderTop: "1px solid #1F2937" }}>
-              <div style={{ color: "#6B7280", fontSize: 11, marginBottom: 8 }}>🔔 Session reminder</div>
-              <div style={{ background: C.gold+"15", border: `1px solid ${C.gold}30`, borderRadius: 8, padding: "8px 12px" }}>
-                <div style={{ fontSize: 11, color: C.gold, fontWeight: 600 }}>⏱ 13 minutes remaining</div>
-                <div style={{ fontSize: 11, color: "#9CA3AF", marginTop: 2 }}>Session ends at 4:30 PM</div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Controls Bar */}
-      <div style={{ background: "#12303A", borderTop: "1px solid #1F2937", padding: "14px 20px", display: "flex", justifyContent: "center", alignItems: "center", gap: 12 }}>
-        {[
-          { ico: muted ? "🔇" : "🎤", label: muted ? "Unmute" : "Mute", action: () => setMuted(p=>!p), active: muted },
-          { ico: camOff ? "📷" : "📹", label: camOff ? "Start Cam" : "Stop Cam", action: () => setCamOff(p=>!p), active: camOff },
-          { ico: "🖥️", label: "Share Screen", action: () => {}, active: false },
-          { ico: "💬", label: "Chat", action: () => {}, active: false },
-          { ico: "⬆️", label: "Raise Hand", action: () => {}, active: false },
-        ].map(btn => (
-          <button key={btn.label} onClick={btn.action} style={{
-            background: btn.active ? "#EF444420" : "#1F2937",
-            border: `1px solid ${btn.active ? "#EF4444" : "#374151"}`,
-            borderRadius: 12, padding: "10px 16px", cursor: "pointer",
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 4, minWidth: 70
-          }}>
-            <span style={{ fontSize: 18 }}>{btn.ico}</span>
-            <span style={{ fontSize: 10, color: btn.active ? "#EF4444" : "#9CA3AF", fontWeight: 600 }}>{btn.label}</span>
-          </button>
-        ))}
-        <button style={{
-          background: "#EF4444", border: "none", borderRadius: 12,
-          padding: "10px 24px", cursor: "pointer", color: "#fff",
-          fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", gap: 6
-        }}>📞 End Session</button>
-      </div>
-    </div>
-  );
-};
-
 // ─── APP SHELL ────────────────────────────────────────────────────────────────
 export default function App() {
   const [page, setPage] = useState("landing");
@@ -360,6 +243,7 @@ export default function App() {
   const [line, setLine] = useState("all");
   const [sessionType, setSessionType] = useState(ONE_HOUR);
   const [user, setUser] = useState(null);
+  const [roomId, setRoomId] = useState(null); // the session room that was opened last
 
   // After a refresh, ask the backend whether the login cookie is still good
   useEffect(() => {
@@ -378,6 +262,11 @@ export default function App() {
     setSelectedMentor(mentor);
     setSessionType(type);
     setPage("booking");
+  };
+
+  const openRoom = (bookingId) => {
+    setRoomId(bookingId);
+    setPage("session");
   };
 
   const handleSignedIn = (signedInUser, isNew) => {
@@ -399,7 +288,7 @@ export default function App() {
 
   const renderPage = () => {
     const needsMentor = page === "profile" || page === "booking";
-    const needsLogin = ["booking", "dashboard", "chat", "video", "my-profile"].includes(page);
+    const needsLogin = ["booking", "dashboard", "chat", "session", "my-profile"].includes(page);
 
     let currentPage = page;
     if (needsMentor && !selectedMentor) currentPage = "discovery";
@@ -411,9 +300,9 @@ export default function App() {
       case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} onBook={book} />;
       case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} setLine={setLine} onBook={book} />;
       case "booking": return <BookingPage mentor={selectedMentor} sessionType={sessionType} setPage={setPage} />;
-      case "dashboard": return <MyLinePage user={user} setPage={setPage} />;
+      case "dashboard": return <MyLinePage user={user} setPage={setPage} onOpenRoom={openRoom} />;
       case "chat": return <ChatPage dark={dark} />;
-      case "video": return <VideoPage dark={dark} />;
+      case "session": return <SessionPage user={user} roomId={roomId} setRoomId={setRoomId} setPage={setPage} />;
       case "auth": return <AuthPage key="auth" isBooking={page === "booking"} onSignedIn={handleSignedIn} />;
       case "my-profile": return <MyProfilePage user={user} setPage={setPage} setSelectedMentor={setSelectedMentor} />;
       case "join": return <AuthPage key="join" startAsMentor onSignedIn={handleSignedIn} />;
