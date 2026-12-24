@@ -269,6 +269,12 @@ export default function App() {
     setPage("session");
   };
 
+  // "Session" in the menu always means the next session, not the last room you opened
+  const goFromMenu = (nextPage) => {
+    setRoomId(null);
+    setPage(nextPage);
+  };
+
   const handleSignedIn = (signedInUser, isNew) => {
     setUser(signedInUser);
     if (isNew && signedInUser.role === "mentor") setPage("my-profile");
@@ -312,7 +318,7 @@ export default function App() {
 
   return (
   <div style={{ minHeight: "100vh" }}>
-      <Nav page={page} setPage={setPage} dark={dark} setDark={setDark} user={user} onSignOut={handleSignOut} />
+      <Nav page={page} setPage={goFromMenu} dark={dark} setDark={setDark} user={user} onSignOut={handleSignOut} />
       {renderPage()}
     </div>
   );

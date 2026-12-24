@@ -23,6 +23,7 @@
 }
 
 .session .session-main {
+  flex: none;
   padding: 0 24px;
   border-radius: 99px;
   background: var(--lamp);
@@ -39,7 +40,7 @@
 /* The Join link looks like the other main buttons */
 .session a.session-main {
   display: inline-block;
-  margin-top: 20px;
+  margin: 20px 0 8px;
   line-height: 44px;
   text-decoration: none;
 }
@@ -151,6 +152,51 @@
 .session-columns > div {
   display: grid;
   gap: 48px;
+}
+
+/* Answers and ratings light up when picked, like the booking times */
+.session-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.session .session-choices button {
+  min-width: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+}
+
+.session .session-choices button:hover {
+  border-color: var(--muted);
+}
+
+.session .session-choices button[aria-pressed="true"] {
+  border-color: var(--lamp);
+  background: var(--lamp);
+  color: #12303a;
+}
+
+.session-choices .session-muted {
+  margin-left: 4px;
+}
+
+.session-meeting {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.session-meeting + .session-meeting {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.session h3 {
+  font-size: inherit;
+  font-weight: 500;
 }
 
 .session-text {

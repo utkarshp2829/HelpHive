@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { changeBooking, fetchMyBookings } from "../../api/bookings";
+import { changeBooking, fetchMyBookings, joinSession } from "../../api/bookings";
 import { describeTime, formatDate, formatTime } from "../../utils/hours";
+import { turnUpText } from "../../utils/ratingText";
 import "./MyLinePage.css";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -102,6 +103,9 @@ function BookingList({ title, bookings, empty, form, children }) {
               <p className="my-line-muted">
                 {booking.sessionName}, ₹{booking.price}
               </p>
+              {turnUpText(booking.turnUps) && (
+                <p className="my-line-muted">{turnUpText(booking.turnUps)}</p>
+              )}
             </div>
             {form?.(booking) || <div className="my-line-actions">{children(booking)}</div>}
           </li>
@@ -112,7 +116,18 @@ function BookingList({ title, bookings, empty, form, children }) {
 }
 
 function describeEnding(booking) {
-  if (booking.status === "accepted") return "Finished";
+  if (booking.status === "accepted") {
+    const met = booking.outcomes.filter((outcome) => outcome === "met").length;
+    if (booking.outcomes.length > 1) return met > 0 ? `Met ${met} of ${booking.outcomes.length}` : "Finished";
+    return (
+      {
+        met: "You met",
+        bothMissed: "Neither of you came",
+        unclear: "HelpHive will check",
+        [`${booking.youAre}Missed`]: "You didn’t come",
+      }[booking.outcomes[0]] || (booking.outcomes[0] ? `${firstName(booking)} didn’t come` : "Finished")
+    );
+  }
   if (booking.status === "declined") {
     return booking.youAre === "senior" ? "You declined" : `${firstName(booking)} declined`;
   }
@@ -244,6 +259,7 @@ export default function MyLinePage({ user, setPage, onOpenRoom }) {
                     href={next.booking.meetLink}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => joinSession(next.booking.id).catch(console.error)}
                   >
                     Join on Google Meet
                   </a>
@@ -351,8 +367,14 @@ export default function MyLinePage({ user, setPage, onOpenRoom }) {
           <BookingList title="Earlier" bookings={earlier}>
             {(booking) => (
               <>
-                <p className="my-line-muted">{describeEnding(booking)}</p>
-                {booking.status === "accepted" && roomButton(booking)}
+                {booking.needsAnswer ? (
+                  <button className="my-line-main" onClick={() => onOpenRoom(booking.id)}>
+                    Did you meet?
+                  </button>
+                ) : (
+                  <p className="my-line-muted">{describeEnding(booking)}</p>
+                )}
+                {booking.status === "accepted" && !booking.needsAnswer && roomButton(booking)}
               </>
             )}
           </BookingList>

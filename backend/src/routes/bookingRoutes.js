@@ -5,7 +5,11 @@ const {
     getMyBookings,
     changeBooking,
     getRoom,
-    changeRoom
+    changeRoom,
+    joinSession,
+    answerMeeting,
+    saveReview,
+    getReviews
 } = require("../controllers/bookingController");
 const requireAuth = require("../middleware/requireAuth");
 
@@ -17,5 +21,9 @@ router.get("/", requireAuth, getMyBookings);
 router.patch("/:id", requireAuth, changeBooking);
 router.get("/:id/room", requireAuth, getRoom);
 router.patch("/:id/room", requireAuth, changeRoom);
+router.post("/:id/join", requireAuth, joinSession);
+router.post("/:id/answer", requireAuth, answerMeeting);
+router.put("/:id/review", requireAuth, saveReview);
+router.get("/reviews/:mentorId", getReviews);
 
 module.exports = router;

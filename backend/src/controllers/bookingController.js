@@ -135,9 +135,21 @@ async function getMyBookings(req, res) {
         .populate("student", "name")
         .populate("mentor", "name");
 
+    // How often the students asking for time have turned up before
+    const asking = bookings
+        .filter((item) => item.status === "waiting" && item.student && !item.student._id.equals(me))
+        .map((item) => item.student._id);
+    const theirPast = await Booking.find({
+        student: { $in: asking },
+        status: "accepted",
+        "starts.0": { $lte: new Date() }
+    }).select("student starts minutes checks");
+
     // Only what the page needs: the other person's name, never their email
     const data = bookings.map((booking) => {
         const isStudent = Boolean(booking.student?._id.equals(me));
+        const isRequest = booking.status === "waiting" && !isStudent;
+        const says = isStudent ? "studentSays" : "seniorSays";
         return {
             id: booking._id,
             youAre: isStudent ? "student" : "senior",
@@ -150,7 +162,19 @@ async function getMyBookings(req, res) {
             // Nobody can use the link again once the session is over
             meetLink:
                 booking.status === "accepted" && getEnd(booking) > new Date() ? booking.meetLink : undefined,
-            youCancelled: Boolean(booking.cancelledBy?.equals(me))
+            youCancelled: Boolean(booking.cancelledBy?.equals(me)),
+            turnUps: isRequest
+                ? Booking.countTurnUps(
+                      theirPast.filter((item) => item.student.equals(booking.student?._id)),
+                      "student"
+                  )
+                : undefined,
+            outcomes: booking.status === "accepted" ? booking.getOutcomes() : [],
+            needsAnswer:
+                booking.status === "accepted" &&
+                booking.starts.some(
+                    (_, index) => booking.canAnswer(index) && !booking.getCheck(index)[says]
+                )
         };
     });
 
@@ -235,9 +259,28 @@ const toRoom = (booking, role) => {
                 at: note.at
             };
         }),
-        steps: booking.steps.map((step) => ({ id: step._id, text: step.text, done: step.done }))
+        steps: booking.steps.map((step) => ({ id: step._id, text: step.text, done: step.done })),
+        meetings: booking.starts.map((start, index) => {
+            const check = booking.getCheck(index);
+            return {
+                start,
+                canAnswer: booking.canAnswer(index),
+                youSaid: role === "student" ? check.studentSays : check.seniorSays,
+                outcome: booking.getOutcome(index)
+            };
+        }),
+        // Only the student sees this here, so a low rating stays comfortable to give
+        canReview: role === "student" && canReview(booking),
+        yourReview: role === "student" ? { rating: booking.rating, text: booking.review || "" } : undefined
     };
 };
+
+// A student can review once they say they met, unless it was settled another way
+const canReview = (booking) =>
+    booking.getOutcomes().some(
+        (outcome, index) =>
+            outcome === "met" || (outcome === null && booking.getCheck(index).studentSays === "met")
+    );
 
 // GET /api/bookings/:id/room
 async function getRoom(req, res) {
@@ -307,4 +350,114 @@ async function changeRoom(req, res) {
     res.status(200).json({ success: true, data: toRoom(changed, role) });
 }
 
-module.exports = { getTimes, createBooking, getMyBookings, changeBooking, getRoom, changeRoom };
+// Answers with the room as it is now
+async function sendRoom(req, res) {
+    const { booking, role } = await findMine(req);
+    res.status(200).json({ success: true, data: toRoom(booking, role) });
+}
+
+// POST /api/bookings/:id/join: remembers when someone first pressed Join
+async function joinSession(req, res) {
+    const { booking, role } = await findMine(req);
+    if (!role || booking.status !== "accepted") {
+        return refuse(res, 404, "We couldn’t find this session");
+    }
+
+    const index = booking.findCurrent();
+    if (index >= 0) {
+        const field = `checks.${index}.${role}Joined`;
+        await Booking.updateOne(
+            { _id: booking._id, [field]: { $exists: false } },
+            { $set: { [field]: new Date() } }
+        );
+    }
+    res.status(200).json({ success: true, data: null });
+}
+
+// POST /api/bookings/:id/answer: did the two of you meet?
+async function answerMeeting(req, res) {
+    const { index, answer } = req.body || {};
+    const { booking, role } = await findMine(req);
+    if (!role || booking.status !== "accepted") {
+        return refuse(res, 404, "We couldn’t find this session");
+    }
+    if (!Number.isInteger(index) || !booking.starts[index]) {
+        return refuse(res, 400, "Pick a session from the list");
+    }
+    if (!["met", "theyMissed", "iMissed"].includes(answer)) {
+        return refuse(res, 400, "Pick one of the three answers");
+    }
+    if (!booking.canAnswer(index)) {
+        const isEarly = booking.getOutcome(index) === null;
+        return refuse(
+            res,
+            409,
+            isEarly ? "You can answer 15 minutes after the session starts" : "This is already settled"
+        );
+    }
+
+    // Once both have answered, neither can change it
+    const mine = `checks.${index}.${role}Says`;
+    const theirs = `checks.${index}.${role === "student" ? "senior" : "student"}Says`;
+    const changed = await Booking.findOneAndUpdate(
+        { _id: booking._id, $or: [{ [mine]: { $exists: false } }, { [theirs]: { $exists: false } }] },
+        { $set: { [mine]: answer } }
+    );
+    if (!changed) return refuse(res, 409, "This is already settled");
+
+    await sendRoom(req, res);
+}
+
+// PUT /api/bookings/:id/review
+async function saveReview(req, res) {
+    const { rating, text } = req.body || {};
+    const { booking, role } = await findMine(req);
+    if (!role || booking.status !== "accepted") {
+        return refuse(res, 404, "We couldn’t find this session");
+    }
+    if (role !== "student" || !canReview(booking)) {
+        return refuse(res, 403, "You can review a session after you’ve met");
+    }
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return refuse(res, 400, "Pick a rating from 1 to 5");
+    }
+    const review = typeof text === "string" ? text.trim() : "";
+    if (review.length > 500) return refuse(res, 400, "Keep it to 500 characters or fewer");
+
+    await Booking.updateOne({ _id: booking._id }, { $set: { rating, review, reviewedAt: new Date() } });
+    await sendRoom(req, res);
+}
+
+// GET /api/bookings/reviews/:mentorId: anyone can read these, so there are no names
+async function getReviews(req, res) {
+    const mentor = await findMentor(req.params.mentorId);
+    if (!mentor) return refuse(res, 404, "We couldn’t find this senior");
+
+    const bookings = await Booking.find({ mentor: mentor._id, status: "accepted", rating: { $exists: true } })
+        .select("sessionName starts minutes checks rating review reviewedAt")
+        .sort({ reviewedAt: -1 });
+
+    const data = bookings
+        .filter((booking) => booking.getOutcomes().includes("met"))
+        .slice(0, 20)
+        .map((booking) => ({
+            rating: booking.rating,
+            text: booking.review,
+            sessionName: booking.sessionName,
+            month: booking.reviewedAt.toISOString().slice(0, 7)
+        }));
+    res.status(200).json({ success: true, data });
+}
+
+module.exports = {
+    getTimes,
+    createBooking,
+    getMyBookings,
+    changeBooking,
+    getRoom,
+    changeRoom,
+    joinSession,
+    answerMeeting,
+    saveReview,
+    getReviews
+};

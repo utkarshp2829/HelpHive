@@ -122,6 +122,12 @@
   margin-top: 4px;
 }
 
+.profile-sections .profile-reviews li {
+  max-width: 65ch;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
 /* ─── The booking panel ──────────────────────────────────────────────────── */
 .profile-booking {
   position: sticky;

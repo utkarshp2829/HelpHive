@@ -312,7 +312,7 @@
   }
 
   /* Two buttons go under the times, so the times fit on one line */
-  .my-line-booking > .my-line-actions:has(button + button) {
+  .my-line-booking > .my-line-actions:has(* + button) {
     grid-area: 3 / 1;
     margin-top: 8px;
   }

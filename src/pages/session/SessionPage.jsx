@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { changeRoom, fetchMyBookings, fetchRoom } from "../../api/bookings";
+import {
+  answerMeeting,
+  changeRoom,
+  fetchMyBookings,
+  fetchRoom,
+  joinSession,
+  saveReview,
+} from "../../api/bookings";
 import { describeTime, formatDate, formatTime } from "../../utils/hours";
 import NightWall from "../profile/NightWall";
 import "./SessionPage.css";
@@ -20,9 +27,130 @@ const withLinks = (text) =>
     )
   );
 
-function Goal({ room, onChange }) {
+// What a settled session says, for the person reading it
+function describeOutcome(outcome, youAre, other) {
+  if (outcome === "met") return "Settled: you met.";
+  if (outcome === "bothMissed") return "Settled: neither of you came.";
+  if (outcome === "unclear") return "We couldn’t tell whether you met, so HelpHive will check.";
+  return outcome === `${youAre}Missed` ? "Settled: you didn’t come." : `Settled: ${other} didn’t come.`;
+}
+
+// Shown once a session has started. A Bootcamp asks about each of its sessions.
+function Meetings({ room, onAnswer }) {
+  const other = firstName(room.otherName);
+  const meetings = room.meetings
+    .map((meeting, index) => ({ ...meeting, index }))
+    .filter((meeting) => meeting.canAnswer || meeting.outcome);
+  if (meetings.length === 0) return null;
+
+  const answers = [
+    ["met", "Yes, we met"],
+    ["theyMissed", `${other} didn’t come`],
+    ["iMissed", "I couldn’t make it"],
+  ];
+
+  return (
+    <section>
+      <h2>Did you meet {other}?</h2>
+      {meetings.map((meeting) => (
+        <div className="session-meeting" key={meeting.start}>
+          {room.meetings.length > 1 && <h3>{describeTime(meeting.start, room.minutes)}</h3>}
+          {meeting.canAnswer && (
+            <div className="session-choices" role="group" aria-label={`Did you meet ${other}?`}>
+              {answers.map(([answer, label]) => (
+                <button
+                  key={answer}
+                  aria-pressed={meeting.youSaid === answer}
+                  onClick={() => onAnswer(meeting.index, answer)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="session-muted">
+            {meeting.outcome && describeOutcome(meeting.outcome, room.youAre, other)}
+            {meeting.canAnswer && !meeting.youSaid && `We ask ${other} too. Please answer within 2 days.`}
+            {meeting.canAnswer &&
+              meeting.youSaid &&
+              `Thanks. If ${other} doesn’t answer within 2 days, we’ll usually go by what you said.`}
+          </p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Review({ room, onSave }) {
+  const saved = room.yourReview;
+  const [rating, setRating] = useState(saved.rating);
+  const [text, setText] = useState(saved.text);
+  const other = firstName(room.otherName);
+  const isPublic = room.meetings.some((meeting) => meeting.outcome === "met");
+  const isSaved = Boolean(saved.rating) && rating === saved.rating && text.trim() === saved.text;
+
+  return (
+    <section>
+      <h2>How was your time with {other}?</h2>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave(rating, text);
+        }}
+      >
+        <div className="session-choices" role="group" aria-label="Rating from 1 to 5">
+          {[1, 2, 3, 4, 5].map((number) => (
+            <button
+              key={number}
+              type="button"
+              aria-label={`${number} out of 5`}
+              aria-pressed={rating === number}
+              onClick={() => setRating(number)}
+            >
+              {number}
+            </button>
+          ))}
+          <span className="session-muted">5 is the best</span>
+        </div>
+        <textarea
+          aria-label="Your review"
+          rows="3"
+          maxLength="500"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={`What did ${other} help you with?`}
+        />
+        <div className="session-row">
+          <button className="session-main" disabled={!rating || isSaved}>
+            Save review
+          </button>
+          <p className="session-muted">
+            {!isSaved && `It shows without your name, but ${other} may guess it’s you.`}
+            {isSaved && isPublic && `Saved. It’s on ${other}’s profile, without your name.`}
+            {isSaved &&
+              !isPublic &&
+              `Saved. It goes on ${other}’s profile once ${other} also says you met, or after 2 days.`}
+          </p>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function Goal({ room, isOver, onChange }) {
   const [text, setText] = useState(room.goal);
   const isSaved = text.trim() === room.goal;
+
+  // After the session there's nothing left to prepare, so just show what was asked
+  if (isOver) {
+    if (!room.goal) return null;
+    return (
+      <section>
+        <h2>{room.youAre === "senior" ? `What ${firstName(room.otherName)} wanted` : "What you wanted"} help with</h2>
+        <p className="session-text">{room.goal}</p>
+      </section>
+    );
+  }
 
   if (room.youAre === "senior") {
     return (
@@ -202,18 +330,12 @@ function Room({ booking, now, picker }) {
     };
   }, [booking.id]);
 
-  // Returns true if it worked, so a form knows it can empty itself
-  const change = async (details) => {
+  // Saves something and shows the room as it is afterwards.
+  // Returns true if it worked, so a form knows it can empty itself.
+  const save = async (send) => {
     changes.current += 1;
-    if (details.action === "tickStep") {
-      // Show the tick straight away. If saving fails, it goes back.
-      const steps = room.steps.map((step) =>
-        step.id === details.stepId ? { ...step, done: details.done } : step
-      );
-      setRoom({ ...room, steps });
-    }
     try {
-      setRoom(await changeRoom(booking.id, details));
+      setRoom(await send());
       setError("");
       return true;
     } catch (err) {
@@ -225,6 +347,17 @@ function Room({ booking, now, picker }) {
     }
   };
 
+  const change = (details) => {
+    if (details.action === "tickStep") {
+      // Show the tick straight away. If saving fails, it goes back.
+      const steps = room.steps.map((step) =>
+        step.id === details.stepId ? { ...step, done: details.done } : step
+      );
+      setRoom({ ...room, steps });
+    }
+    return save(() => changeRoom(booking.id, details));
+  };
+
   const other = firstName(booking.otherName);
   const next = booking.starts.find((start) => endOf(booking, start) > now);
 
@@ -234,7 +367,7 @@ function Room({ booking, now, picker }) {
         <div>
           {picker}
           <h1>
-            {next ? "Your session with" : "You met"} {other}
+            {next ? "Your session" : "Your last session"} with {other}
           </h1>
           {booking.starts.map((start) => (
             <p key={start} className={endOf(booking, start) > now ? undefined : "session-over"}>
@@ -243,9 +376,20 @@ function Room({ booking, now, picker }) {
           ))}
           <p className="session-muted">{booking.sessionName}, India time</p>
           {next && booking.meetLink && (
-            <a className="session-main" href={booking.meetLink} target="_blank" rel="noopener noreferrer">
-              Join on Google Meet
-            </a>
+            <>
+              <a
+                className="session-main"
+                href={booking.meetLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => joinSession(booking.id).catch(console.error)}
+              >
+                Join on Google Meet
+              </a>
+              <p className="session-muted">
+                We note when each of you presses Join. If {other} hasn’t come after 15 minutes, tell us here.
+              </p>
+            </>
           )}
           {next && !booking.meetLink && (
             <p>
@@ -269,7 +413,17 @@ function Room({ booking, now, picker }) {
       {room && (
         <div className="session-columns">
           <div>
-            <Goal room={room} onChange={change} />
+            <Meetings
+              room={{ ...room, minutes: booking.minutes }}
+              onAnswer={(index, answer) => save(() => answerMeeting(booking.id, index, answer))}
+            />
+            {room.canReview && (
+              <Review
+                room={room}
+                onSave={(rating, text) => save(() => saveReview(booking.id, rating, text))}
+              />
+            )}
+            <Goal room={room} isOver={!next} onChange={change} />
             <Steps room={room} onChange={change} />
           </div>
           <Notes room={room} onChange={change} />

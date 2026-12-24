@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -15,6 +16,11 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 // Middleware: reads cookies into req.cookies
 app.use(cookieParser());
+
+// On the live site, Express also sends the website that "npm run build" made
+if (process.env.NODE_ENV === "production") {
+    app.use(express.static(path.join(__dirname, "../../dist")));
+}
 
 // Existing root route
 app.get("/", (req, res) => {
