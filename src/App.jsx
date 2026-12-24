@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import LandingPage from "./pages/landing/LandingPage";
 import Nav from "./components/Nav";
-import { useMentors } from "./hooks/useMentors";
 import DiscoveryPage from "./pages/discovery/DiscoveryPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import BookingPage from "./pages/booking/BookingPage";
 import AuthPage from "./pages/auth/AuthPage";
+import MyLinePage from "./pages/my-line/MyLinePage";
 import MyProfilePage from "./pages/my-profile/MyProfilePage";
 import { fetchCurrentUser, logoutUser } from "./api/auth";
 import { ONE_HOUR } from "./utils/sessionTypes";
@@ -82,167 +82,6 @@ const Avatar = ({ initials, size = 44, color = C.gold }) => {
     }}>{initials}</div>
   );
 };
-// ─── 5. DASHBOARD ─────────────────────────────────────────────────────────────
-const DashboardPage = ({ user, setPage, setSelectedMentor, dark }) => {
-  const { mentors } = useMentors();
-  const [role, setRole] = useState(user.role);
-
-  const upcomingSessions = [
-    { mentor: "Arjun Sharma", topic: "Dynamic Programming Deep Dive", time: "Today, 4:00 PM", avatar: "AS", color: C.gold },
-    { mentor: "Sneha Patel", topic: "Hackathon Strategy & Team Building", time: "Tomorrow, 11:00 AM", avatar: "SP", color: "#EC4899" },
-    { mentor: "Priya Menon", topic: "React Architecture Review", time: "Jun 15, 3:30 PM", avatar: "PM", color: "#3B82F6" },
-  ];
-
-  const earningsData = [
-    { month: "Jan", val: 4200 }, { month: "Feb", val: 5800 }, { month: "Mar", val: 4900 },
-    { month: "Apr", val: 7200 }, { month: "May", val: 8100 }, { month: "Jun", val: 6400 },
-  ];
-  const maxEarning = Math.max(...earningsData.map(d => d.val));
-
-  return (
-    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 64 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", minHeight: "calc(100vh - 64px)" }}>
-        {/* Sidebar */}
-        <div style={{ background: dark ? "#12303A" : "#fff", borderRight: `1px solid ${dark ? C.darkBorder : C.zinc200}`, padding: "24px 16px" }}>
-          <div style={{ display: "flex", gap: 6, background: dark ? C.zinc800 : C.zinc100, borderRadius: 10, padding: 4, marginBottom: 24 }}>
-            {["mentee","mentor"].map(r => (
-              <button key={r} onClick={() => setRole(r)} style={{
-                flex: 1, background: role === r ? C.gold : "transparent",
-                border: "none", borderRadius: 7, padding: "7px 4px",
-                color: role === r ? "#fff" : C.zinc400, fontSize: 12, fontWeight: 600,
-                cursor: "pointer", textTransform: "capitalize", transition: "all 0.2s"
-              }}>{r === "mentee" ? "🎓 Mentee" : "⭐ Mentor"}</button>
-            ))}
-          </div>
-          {[
-            ["🏠","Overview","dashboard"],
-            ["📅","Sessions","booking"],
-            ["💬","Messages","chat"],
-            ["🔍","Find Mentors","discovery"],
-            ["⚙️","Settings",""],
-          ].map(([ico, label, p]) => (
-            <button key={label} onClick={() => p && setPage(p)} style={{
-              width: "100%", display: "flex", alignItems: "center", gap: 10,
-              background: label === "Overview" ? C.gold+"15" : "transparent",
-              border: "none", borderRadius: 8, padding: "10px 12px", marginBottom: 4,
-              color: label === "Overview" ? C.gold : (dark ? C.zinc400 : C.zinc600),
-              fontSize: 13, fontWeight: label === "Overview" ? 700 : 500, cursor: "pointer", textAlign: "left"
-            }}>{ico} {label}</button>
-          ))}
-        </div>
-
-        {/* Main Content */}
-        <div style={{ padding: 28, overflowY: "auto" }}>
-          <div style={{ marginBottom: 24 }}>
-            <h1 style={{ fontSize: 22, fontWeight: 900, color: dark ? "#fff" : C.dark, marginBottom: 4 }}>
-              Welcome, {user.name.split(" ")[0]}
-            </h1>
-            <p style={{ color: C.zinc400, fontSize: 14 }}>
-              {role === "mentee" ? "You have 1 session today. Keep it up!" : "3 new booking requests waiting."}
-            </p>
-          </div>
-
-          {/* Stats row */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 28 }}>
-            {(role === "mentee" ? [
-              ["📅","Upcoming","3 sessions","bg"],
-              ["✅","Completed","12 sessions","green"],
-              ["⭐","Avg Rating","4.8 / 5","gold"],
-              ["💡","Topics","6 areas","bg"],
-            ] : [
-              ["💰","This Month","₹18,400","gold"],
-              ["📅","Sessions","24 done","green"],
-              ["⭐","Rating","4.9 / 5","gold"],
-              ["📨","Requests","3 pending","bg"],
-            ]).map(([ico, label, val, accent]) => (
-              <div key={label} style={{
-                background: dark ? C.darkCard : "#fff",
-                border: `1px solid ${dark ? C.darkBorder : C.zinc200}`,
-                borderRadius: 14, padding: "16px 18px"
-              }}>
-                <div style={{ fontSize: 20, marginBottom: 8 }}>{ico}</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: accent === "gold" ? C.gold : accent === "green" ? C.green : (dark ? "#fff" : C.dark), marginBottom: 2 }}>{val}</div>
-                <div style={{ fontSize: 12, color: C.zinc400 }}>{label}</div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-            {/* Upcoming Sessions */}
-            <div style={{ background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 16, padding: 20 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 15 }}>📅 Upcoming Sessions</div>
-                <button onClick={() => setPage("booking")} style={{ background: "transparent", border: `1px solid ${C.gold}`, borderRadius: 8, padding: "5px 12px", color: C.gold, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>+ Book</button>
-              </div>
-              {upcomingSessions.map((s, i) => (
-                <div key={i} style={{ display: "flex", gap: 12, alignItems: "center", padding: "10px 0", borderBottom: i < upcomingSessions.length - 1 ? `1px solid ${dark ? C.darkBorder : C.zinc100}` : "none" }}>
-                  <Avatar initials={s.avatar} size={36} color={s.color} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: dark ? "#fff" : C.dark, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.topic}</div>
-                    <div style={{ fontSize: 11, color: C.zinc400, marginTop: 2 }}>with {s.mentor} • {s.time}</div>
-                  </div>
-                  {i === 0 && <button onClick={() => setPage("video")} style={{ background: C.green, border: "none", borderRadius: 6, padding: "5px 10px", color: "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>Join</button>}
-                </div>
-              ))}
-            </div>
-
-            {/* Mentor earnings chart (for mentor role) or Recommended Mentors */}
-            {role === "mentor" ? (
-              <div style={{ background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 16, padding: 20 }}>
-                <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 15, marginBottom: 16 }}>💰 Earnings Overview</div>
-                <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 140, paddingBottom: 4 }}>
-                  {earningsData.map(d => (
-                    <div key={d.month} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-                      <div style={{ fontSize: 10, color: C.zinc400 }}>₹{Math.round(d.val/1000)}k</div>
-                      <div style={{ width: "100%", background: `linear-gradient(to top, ${C.gold}, ${C.goldLight})`, borderRadius: "4px 4px 0 0", height: `${(d.val / maxEarning) * 100}px`, transition: "height 0.5s" }} />
-                      <div style={{ fontSize: 10, color: C.zinc400 }}>{d.month}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div style={{ background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 16, padding: 20 }}>
-                <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 15, marginBottom: 16 }}>⭐ Recommended for You</div>
-                {mentors.slice(0,3).map((m, i) => (
-                  <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderBottom: i < 2 ? `1px solid ${dark ? C.darkBorder : C.zinc100}` : "none" }}>
-                    <Avatar initials={m.avatar} size={32} color={["#F59E0B","#8B5CF6","#3B82F6"][i]} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: dark ? "#fff" : C.dark }}>{m.name}</div>
-                      <div style={{ fontSize: 11, color: C.zinc400 }}>{m.expertise[0]} • ₹{m.price}/session</div>
-                    </div>
-                    <button onClick={() => { setSelectedMentor(m); setPage("profile"); }} style={{ background: C.gold+"15", border: `1px solid ${C.gold}40`, borderRadius: 7, padding: "5px 10px", color: C.gold, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>View</button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Recent Activity */}
-          <div style={{ marginTop: 20, background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 16, padding: 20 }}>
-            <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 15, marginBottom: 16 }}>🔔 Recent Activity</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-              {[
-                { ico: "🎉", text: "Session with Arjun completed", time: "2h ago", color: C.green },
-                { ico: "⭐", text: "You left a 5-star review", time: "2h ago", color: C.gold },
-                { ico: "📨", text: "New message from Priya Menon", time: "5h ago", color: "#3B82F6" },
-                { ico: "✅", text: "Booking confirmed for tomorrow", time: "1d ago", color: C.green },
-              ].map((a, i) => (
-                <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", background: dark ? C.zinc800+"80" : C.zinc50, borderRadius: 10, padding: "10px 12px" }}>
-                  <span style={{ fontSize: 16 }}>{a.ico}</span>
-                  <div>
-                    <div style={{ fontSize: 12, color: dark ? C.zinc200 : C.zinc700, fontWeight: 500 }}>{a.text}</div>
-                    <div style={{ fontSize: 11, color: C.zinc400, marginTop: 2 }}>{a.time}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // ─── 6. CHAT PAGE ─────────────────────────────────────────────────────────────
 const ChatPage = ({ dark }) => {
   const [input, setInput] = useState("");
@@ -572,7 +411,7 @@ export default function App() {
       case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} onBook={book} />;
       case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} setLine={setLine} onBook={book} />;
       case "booking": return <BookingPage mentor={selectedMentor} sessionType={sessionType} setPage={setPage} />;
-      case "dashboard": return <DashboardPage user={user} setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
+      case "dashboard": return <MyLinePage user={user} setPage={setPage} />;
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;
       case "auth": return <AuthPage key="auth" isBooking={page === "booking"} onSignedIn={handleSignedIn} />;

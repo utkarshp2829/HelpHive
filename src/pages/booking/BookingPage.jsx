@@ -88,8 +88,8 @@ export default function BookingPage({ mentor, sessionType, setPage }) {
           <p className="booking-muted">
             {booking.sessionName}, ₹{booking.price}. You haven’t paid anything yet.
           </p>
-          <button className="booking-send" onClick={() => setPage("discovery")}>
-            Back to all seniors
+          <button className="booking-send" onClick={() => setPage("dashboard")}>
+            See it on My line
           </button>
         </div>
       </main>

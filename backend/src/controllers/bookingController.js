@@ -17,10 +17,18 @@ const refuse = (res, status, message) => res.status(status).json({ success: fals
 const findMentor = async (id) =>
     typeof id === "string" && mongoose.isValidObjectId(id) ? Mentor.findById(id) : null;
 
+// Requests nobody answered in time stop holding their times
+const closeUnanswered = () =>
+    Booking.updateMany(
+        { status: "waiting", "starts.0": { $lte: new Date() } },
+        { status: "expired" }
+    );
+
 // The senior's times for the next two weeks, without the ones already taken
 async function getFreeTimes(mentor) {
     if (!mentor.available || !mentor.user) return [];
 
+    await closeUnanswered();
     const times = getOpenTimes(mentor.hours);
     const taken = await Booking.distinct("starts", {
         mentor: mentor._id,
@@ -100,4 +108,76 @@ async function createBooking(req, res) {
     }
 }
 
-module.exports = { getTimes, createBooking };
+// GET /api/bookings: sessions you asked for, and sessions students asked you for
+async function getMyBookings(req, res) {
+    await closeUnanswered();
+
+    const me = req.user._id;
+    const myPage = await Mentor.findOne({ user: me });
+    const either = [{ student: me }];
+    if (myPage) either.push({ mentor: myPage._id });
+
+    const bookings = await Booking.find({ $or: either })
+        .sort({ "starts.0": 1 })
+        .populate("student", "name")
+        .populate("mentor", "name");
+
+    // Only what the page needs: the other person's name, never their email
+    const data = bookings.map((booking) => {
+        const isStudent = Boolean(booking.student?._id.equals(me));
+        return {
+            id: booking._id,
+            youAre: isStudent ? "student" : "senior",
+            otherName: (isStudent ? booking.mentor : booking.student)?.name || "Deleted account",
+            sessionName: booking.sessionName,
+            minutes: booking.minutes,
+            starts: booking.starts,
+            price: booking.price,
+            status: booking.status,
+            youCancelled: Boolean(booking.cancelledBy?.equals(me))
+        };
+    });
+
+    res.status(200).json({ success: true, data });
+}
+
+// Which status each person can change a booking to, and what it must be now
+const ALLOWED = {
+    senior: { accepted: ["waiting"], declined: ["waiting"], cancelled: ["accepted"] },
+    student: { cancelled: ["waiting", "accepted"] }
+};
+
+// PATCH /api/bookings/:id
+async function changeBooking(req, res) {
+    const { status } = req.body || {};
+    const me = req.user._id;
+
+    const booking = mongoose.isValidObjectId(req.params.id)
+        ? await Booking.findById(req.params.id).populate("mentor", "user")
+        : null;
+
+    let role = null;
+    if (booking?.student.equals(me)) role = "student";
+    else if (booking?.mentor?.user?.equals(me)) role = "senior";
+    // Someone else's booking gets the same answer as one that doesn't exist
+    if (!role) return refuse(res, 404, "We couldn’t find this booking");
+
+    if (typeof status !== "string" || !Object.hasOwn(ALLOWED[role], status)) {
+        return refuse(res, 403, "You can’t make this change");
+    }
+    if (booking.starts[0] <= new Date()) {
+        return refuse(res, 409, "It’s too late to change this session");
+    }
+
+    // The check and the change happen in one step, so if one person accepts
+    // while the other cancels, only the first of them counts
+    const changed = await Booking.findOneAndUpdate(
+        { _id: booking._id, status: { $in: ALLOWED[role][status] } },
+        status === "cancelled" ? { status, cancelledBy: me } : { status }
+    );
+    if (!changed) return refuse(res, 409, "This booking has already changed. Here is how it is now.");
+
+    res.status(200).json({ success: true, data: { status } });
+}
+
+module.exports = { getTimes, createBooking, getMyBookings, changeBooking };
