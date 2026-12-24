@@ -1,8 +1,10 @@
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const mentorRoutes = require("./routes/mentorRoutes");
 const authRoutes = require("./routes/authRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -14,6 +16,11 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 // Middleware: reads cookies into req.cookies
 app.use(cookieParser());
+
+// On the live site, Express also sends the website that "npm run build" made
+if (process.env.NODE_ENV === "production") {
+    app.use(express.static(path.join(__dirname, "../../dist")));
+}
 
 // Existing root route
 app.get("/", (req, res) => {
@@ -32,6 +39,8 @@ app.get("/api/health", (req, res) => {
 app.use("/api/mentors", mentorRoutes);
 // Auth API
 app.use("/api/auth", authRoutes);
+// Booking API
+app.use("/api/bookings", bookingRoutes);
 
 // Error handler: must stay after all the routes
 app.use(errorHandler);

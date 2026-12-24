@@ -1,16 +1,52 @@
-# React + Vite
+# HelpHive
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Students at Manipal University Jaipur book one-to-one sessions with seniors who have already been through the same exams, clubs and placements.
 
-Currently, two official plugins are available:
+<!-- Add this once the site is live: **Live site:** https://your-address -->
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it does
 
-## React Compiler
+- **Find a senior** by goal, topic, price or rating
+- **Book a time** from the senior's real free hours over the next two weeks
+- **Accept or decline** requests, with a Google Meet link passed through HelpHive
+- **Session room** for each booking, with the student's question, shared notes and things to do
+- **Reviews** only from students who really met the senior, and a record of who turns up
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Built with
 
-## Expanding the ESLint configuration
+React 19, Vite, Express 5, MongoDB Atlas, Mongoose and plain CSS.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Problems it solves
+
+**Two students booking the same time.** Checking "is this free?" and then saving leaves a gap where both can get a yes. HelpHive uses a unique index on the senior and the start time, so MongoDB itself refuses the second booking.
+
+**One person accepts while the other cancels.** The check and the change happen in a single `findOneAndUpdate`, so only the first one counts.
+
+**People trying to change what they shouldn't.** The price, the rating and who owns a page are always worked out on the server, never taken from the browser. Passwords are stored as bcrypt hashes, and the login token sits in an httpOnly cookie that scripts can't read.
+
+## Run it on your computer
+
+You need Node.js and a MongoDB database.
+
+```bash
+# Backend, on port 5001
+cd backend
+npm install
+cp .env.example .env    # then fill in MONGODB_URI and JWT_SECRET
+npm run seed            # adds six sample seniors
+npm run dev
+
+# Website, on port 5173, in a second terminal
+npm install
+npm run dev
+```
+
+## Where things are
+
+| Folder | What's inside |
+|---|---|
+| `src/pages` | One folder for each page |
+| `src/api` | Every call to the backend |
+| `backend/src/routes` | The API's addresses |
+| `backend/src/controllers` | What each address does |
+| `backend/src/models` | The shape of the data and its rules |

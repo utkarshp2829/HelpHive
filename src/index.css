@@ -1,0 +1,75 @@
+/* ─── Evening Line colours ───────────────────────────────────────────────── */
+:root {
+  color-scheme: light; /* scrollbars, checkboxes and other browser-drawn parts */
+  --bg: #ffffff;
+  --soft: #edf4f3;
+  --ink: #12303a;
+  --muted: #4a636b;
+  --rule: #cfdddc;
+  --button: #12303a;
+  --button-text: #ffffff;
+  --lamp: #ffd27a;
+  --placements: #b8740a;
+  --studies: #be4a35;
+  --build: #2a7f78;
+
+  /* Text sizes: use only these five, so importance is easy to see */
+  --text-title: 36px;
+  --text-heading: 24px;
+  --text-name: 18px;
+  --text-body: 16px;
+  --text-small: 14px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f2730;
+  --soft: #17363f;
+  --ink: #eef5f3;
+  --muted: #a9c2c4;
+  --rule: #2c4c56;
+  --button: #ffd27a;
+  --button-text: #12303a;
+  --placements: #f0b24e;
+  --studies: #f08d74;
+  --build: #6cc3b8;
+}
+
+/* ─── Base styles for the whole app ──────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  /* Macs draw text thicker than it was designed; this turns that off */
+  -webkit-font-smoothing: antialiased;
+  /* People type their own words now, so a very long one must not stretch the page */
+  overflow-wrap: break-word;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #e9a23b;
+  outline-offset: 2px;
+}
+
+/* Used by the typing dots on the chat page */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}

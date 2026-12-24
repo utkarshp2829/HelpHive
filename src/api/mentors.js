@@ -1,14 +1,12 @@
-const API_URL = "http://localhost:5001";
+import { request } from "./request";
 
-export async function fetchMentors() {
-  const response = await fetch(`${API_URL}/api/mentors`);
+// MongoDB calls it _id, but our components use id
+const withId = (mentor) => mentor && { ...mentor, id: mentor._id };
 
-  if (!response.ok) {
-    throw new Error(`Could not load mentors (HTTP ${response.status})`);
-  }
+export const fetchMentors = async () => (await request("/mentors")).map(withId);
 
-  const result = await response.json();
+// The signed-in senior's own page, or null if they haven't made one yet
+export const fetchMyProfile = async () => withId(await request("/mentors/me"));
 
-  // MongoDB calls it _id, but our components use id
-  return result.data.map((mentor) => ({ ...mentor, id: mentor._id }));
-}
+export const saveMyProfile = async (details) =>
+  withId(await request("/mentors/me", { method: "PUT", body: JSON.stringify(details) }));
