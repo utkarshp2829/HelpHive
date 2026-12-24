@@ -3,6 +3,7 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const mentorRoutes = require("./routes/mentorRoutes");
 const authRoutes = require("./routes/authRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -32,6 +33,8 @@ app.get("/api/health", (req, res) => {
 app.use("/api/mentors", mentorRoutes);
 // Auth API
 app.use("/api/auth", authRoutes);
+// Booking API
+app.use("/api/bookings", bookingRoutes);
 
 // Error handler: must stay after all the routes
 app.use(errorHandler);

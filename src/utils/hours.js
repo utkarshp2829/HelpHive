@@ -31,3 +31,17 @@ export function describeDay(hours, dayId) {
 
   return blocks.map(({ start, end }) => `${formatHour(start)} to ${formatHour(end)}`).join(", ");
 }
+
+// These read a real moment, such as a booking, and show it in India time
+const india = (time, options) =>
+  new Date(time).toLocaleString("en-US", { timeZone: "Asia/Kolkata", ...options });
+
+export const formatDate = (time) =>
+  `${india(time, { weekday: "short" })}, ${india(time, { day: "numeric" })} ${india(time, { month: "short" })}`;
+
+export const formatTime = (time) =>
+  india(time, { hour: "numeric", minute: "2-digit" }).replace(":00", "");
+
+// "Fri, 25 Dec, 7 PM to 8 PM"
+export const describeTime = (time, minutes) =>
+  `${formatDate(time)}, ${formatTime(time)} to ${formatTime(new Date(time).getTime() + minutes * 60000)}`;

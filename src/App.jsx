@@ -4,10 +4,11 @@ import Nav from "./components/Nav";
 import { useMentors } from "./hooks/useMentors";
 import DiscoveryPage from "./pages/discovery/DiscoveryPage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import BookingPage from "./pages/booking/BookingPage";
 import AuthPage from "./pages/auth/AuthPage";
 import MyProfilePage from "./pages/my-profile/MyProfilePage";
 import { fetchCurrentUser, logoutUser } from "./api/auth";
-import { getSessionTypes, ONE_HOUR } from "./utils/sessionTypes";
+import { ONE_HOUR } from "./utils/sessionTypes";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -81,152 +82,6 @@ const Avatar = ({ initials, size = 44, color = C.gold }) => {
     }}>{initials}</div>
   );
 };
-// ─── 4. BOOKING PAGE ─────────────────────────────────────────────────────────
-const BookingPage = ({ mentor, sessionType, setPage, dark }) => {
-  const [step, setStep] = useState(1);
-  const [selectedPkg, setSelectedPkg] = useState(sessionType);
-  const [selectedSlot, setSelectedSlot] = useState(null);
-  const m = mentor;
-
-  const slots = ["9:00 AM","10:00 AM","11:30 AM","2:00 PM","3:30 PM","5:00 PM","7:00 PM"];
-  const packages = getSessionTypes(m);
-
-  return (
-    <div style={{ background: dark ? "#0F2730" : C.zinc50, minHeight: "100vh", paddingTop: 80, paddingBottom: 60 }}>
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "0 24px" }}>
-        {/* Progress */}
-        <div style={{ marginBottom: 40 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", marginBottom: 12 }}>
-            <div style={{ position: "absolute", left: "12.5%", right: "12.5%", top: "50%", height: 2, background: C.zinc200, zIndex: 0 }} />
-            <div style={{ position: "absolute", left: "12.5%", top: "50%", height: 2, background: C.gold, zIndex: 1, width: `${(step - 1) / 3 * 75}%`, transition: "width 0.4s" }} />
-            {["Package","Time","Confirm","Done"].map((label, i) => (
-              <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, zIndex: 2 }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: "50%",
-                  background: i+1 <= step ? C.gold : (dark ? C.zinc800 : "#fff"),
-                  border: `2px solid ${i+1 <= step ? C.gold : (dark ? C.darkBorder : C.zinc300)}`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 12, fontWeight: 700,
-                  color: i+1 <= step ? "#fff" : C.zinc400,
-                  transition: "all 0.3s"
-                }}>{i+1 < step ? "✓" : i+1}</div>
-                <span style={{ fontSize: 11, color: i+1 === step ? C.gold : C.zinc400, fontWeight: i+1 === step ? 700 : 500 }}>{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ background: dark ? C.darkCard : "#fff", border: `1px solid ${dark ? C.darkBorder : C.zinc200}`, borderRadius: 20, padding: "32px" }}>
-          {/* Mentor mini-header */}
-          <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "12px 16px", background: dark ? C.zinc800+"80" : C.zinc50, borderRadius: 12, marginBottom: 28 }}>
-            <Avatar initials={m.avatar} size={40} color={C.gold} />
-            <div>
-              <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 14 }}>{m.name}</div>
-              <div style={{ fontSize: 12, color: C.zinc400 }}>{m.university} • {m.expertise[0]}</div>
-            </div>
-          </div>
-
-          {step === 1 && (
-            <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 20 }}>Choose a Package</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {packages.map(pkg => (
-                  <div key={pkg.id} onClick={() => setSelectedPkg(pkg.id)} style={{
-                    border: `2px solid ${selectedPkg === pkg.id ? C.gold : (dark ? C.darkBorder : C.zinc200)}`,
-                    borderRadius: 12, padding: "16px 20px", cursor: "pointer",
-                    background: selectedPkg === pkg.id ? C.gold+"08" : "transparent",
-                    display: "flex", justifyContent: "space-between", alignItems: "center",
-                    transition: "all 0.2s"
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                      <div style={{
-                        width: 20, height: 20, borderRadius: "50%",
-                        border: `2px solid ${selectedPkg === pkg.id ? C.gold : C.zinc400}`,
-                        background: selectedPkg === pkg.id ? C.gold : "transparent",
-                        display: "flex", alignItems: "center", justifyContent: "center"
-                      }}>{selectedPkg === pkg.id && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#fff" }} />}</div>
-                      <div>
-                        <div style={{ fontWeight: 700, color: dark ? "#fff" : C.dark, fontSize: 14 }}>{pkg.name}</div>
-                        <div style={{ fontSize: 12, color: C.zinc400 }}>⏱ {pkg.duration}</div>
-                      </div>
-                    </div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: dark ? "#fff" : C.dark }}>₹{pkg.price}</div>
-                  </div>
-                ))}
-              </div>
-              <button onClick={() => setStep(2)} style={{ width: "100%", marginTop: 24, background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 12, padding: "14px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Continue →</button>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 6 }}>Pick a Time Slot</h2>
-              <p style={{ color: C.zinc400, fontSize: 13, marginBottom: 20 }}>All times in IST (India Standard Time)</p>
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: dark ? C.zinc200 : C.zinc700, marginBottom: 12 }}>📅 Today — June 12, 2025</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
-                  {slots.map(slot => (
-                    <button key={slot} onClick={() => setSelectedSlot(slot)} style={{
-                      border: `2px solid ${selectedSlot === slot ? C.gold : (dark ? C.darkBorder : C.zinc200)}`,
-                      borderRadius: 10, padding: "10px 8px", background: selectedSlot === slot ? C.gold : "transparent",
-                      color: selectedSlot === slot ? "#fff" : (dark ? C.zinc200 : C.zinc700),
-                      fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "all 0.2s"
-                    }}>{slot}</button>
-                  ))}
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: 12 }}>
-                <button onClick={() => setStep(1)} style={{ flex: 1, background: "transparent", border: `1.5px solid ${dark ? C.darkBorder : C.zinc300}`, borderRadius: 12, padding: "13px", color: dark ? C.zinc200 : C.zinc600, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>← Back</button>
-                <button onClick={() => selectedSlot && setStep(3)} style={{ flex: 2, background: selectedSlot ? `linear-gradient(135deg, ${C.gold}, #B8740A)` : C.zinc300, border: "none", borderRadius: 12, padding: "13px", color: "#fff", fontSize: 14, fontWeight: 700, cursor: selectedSlot ? "pointer" : "not-allowed", boxShadow: selectedSlot ? `0 6px 20px ${C.gold}40` : "none" }}>Continue →</button>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: dark ? "#fff" : C.dark, marginBottom: 20 }}>Confirm Booking</h2>
-              {[
-                ["Session", packages[selectedPkg].name],
-                ["Duration", packages[selectedPkg].duration],
-                ["Date & Time", `Today, ${selectedSlot || "9:00 AM"}`],
-                ["Mentor", m.name],
-              ].map(([k,v]) => (
-                <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${dark ? C.darkBorder : C.zinc100}` }}>
-                  <span style={{ color: C.zinc400, fontSize: 14 }}>{k}</span>
-                  <span style={{ fontWeight: 600, color: dark ? "#fff" : C.dark, fontSize: 14 }}>{v}</span>
-                </div>
-              ))}
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "16px 0" }}>
-                <span style={{ fontWeight: 700, color: dark ? "#fff" : C.dark }}>Total</span>
-                <span style={{ fontSize: 20, fontWeight: 900, color: C.gold }}>₹{packages[selectedPkg].price}</span>
-              </div>
-              <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
-                <button onClick={() => setStep(2)} style={{ flex: 1, background: "transparent", border: `1.5px solid ${dark ? C.darkBorder : C.zinc300}`, borderRadius: 12, padding: "13px", color: dark ? C.zinc200 : C.zinc600, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>← Back</button>
-                <button onClick={() => setStep(4)} style={{ flex: 2, background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 12, padding: "13px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Pay ₹{packages[selectedPkg].price} →</button>
-              </div>
-            </div>
-          )}
-
-          {step === 4 && (
-            <div style={{ textAlign: "center", padding: "20px 0" }}>
-              <div style={{ width: 72, height: 72, borderRadius: "50%", background: C.green+"20", border: `3px solid ${C.green}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px", fontSize: 32 }}>✓</div>
-              <h2 style={{ fontSize: 22, fontWeight: 900, color: dark ? "#fff" : C.dark, marginBottom: 8 }}>Booking Confirmed! 🎉</h2>
-              <p style={{ color: C.zinc400, fontSize: 14, marginBottom: 24, lineHeight: 1.7 }}>
-                Your session with {m.name} is confirmed for <strong style={{ color: dark ? "#fff" : C.dark }}>{selectedSlot || "9:00 AM"} today</strong>. You'll receive a calendar invite and meeting link via email.
-              </p>
-              <div style={{ background: dark ? C.zinc800 : C.zinc50, borderRadius: 12, padding: 16, marginBottom: 24 }}>
-                <div style={{ fontSize: 13, color: C.zinc400, marginBottom: 4 }}>Meeting Link</div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: C.gold }}>helphive.app/session/xyz-abc-123</div>
-              </div>
-              <button onClick={() => setPage("dashboard")} style={{ width: "100%", background: `linear-gradient(135deg, ${C.gold}, #B8740A)`, border: "none", borderRadius: 12, padding: "14px", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: `0 6px 20px ${C.gold}40` }}>Go to Dashboard →</button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // ─── 5. DASHBOARD ─────────────────────────────────────────────────────────────
 const DashboardPage = ({ user, setPage, setSelectedMentor, dark }) => {
   const { mentors } = useMentors();
@@ -716,7 +571,7 @@ export default function App() {
       case "landing": return <LandingPage setPage={setPage} setSelectedMentor={setSelectedMentor} setLine={setLine} />;
       case "discovery": return <DiscoveryPage line={line} setLine={setLine} setPage={setPage} setSelectedMentor={setSelectedMentor} onBook={book} />;
       case "profile": return <ProfilePage mentor={selectedMentor} setPage={setPage} setLine={setLine} onBook={book} />;
-      case "booking": return <BookingPage mentor={selectedMentor} sessionType={sessionType} setPage={setPage} dark={dark} />;
+      case "booking": return <BookingPage mentor={selectedMentor} sessionType={sessionType} setPage={setPage} />;
       case "dashboard": return <DashboardPage user={user} setPage={setPage} setSelectedMentor={setSelectedMentor} dark={dark} />;
       case "chat": return <ChatPage dark={dark} />;
       case "video": return <VideoPage dark={dark} />;
